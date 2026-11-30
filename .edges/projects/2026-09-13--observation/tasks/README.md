@@ -9,4 +9,5 @@
 - [langfuse\_public\_https](<done/2026-09-20--Langfuse-%E5%85%AC%E7%BD%91-HTTPS-%E6%9A%B4%E9%9C%B2%E5%8F%8D%E4%BB%A3%E8%AF%81%E4%B9%A6/INDEX.md>) — 自建 Langfuse 已通过 Cloudflare Tunnel 提供公网 HTTPS。仓库不写实例域名；仅 Tailscale 的旧决策已由 ADR 0033 取代。
 - [langfuse\_offsite\_backup](<backlog/2026-09-20--Langfuse-%E5%AE%9A%E6%9C%9F%E5%A4%87%E4%BB%BD%E5%88%B0%E5%8F%A6%E4%B8%80%E5%8F%B0NAS%E4%BA%91%E7%9B%98%E7%AD%89/INDEX.md>) — v1 先用 docker named volumes \+ 偶尔打包，缺异地定期备份；需要把备份落到另一台（NAS/云盘等）以防单机丢失。
 - [self\_hosted\_langfuse](<done/2026-09-20--%E8%87%AA%E9%83%A8%E7%BD%B2-Langfuse/INDEX.md>) — 自建 Langfuse 已在 minigtr 上线（v4.38.0，公网 HTTPS 经 Cloudflare Tunnel）；健康检查 OK，且 grok-bot 经 OTLP 收到首条 trace。
+- [结合运行监控与日复盘让\_edges\_自进化](<backlog/2026-11-30--%E7%BB%93%E5%90%88%E8%BF%90%E8%A1%8C%E7%9B%91%E6%8E%A7%E4%B8%8E%E6%97%A5%E5%A4%8D%E7%9B%98%E8%AE%A9-Edges-%E8%87%AA%E8%BF%9B%E5%8C%96/INDEX.md>) — 把 Agent 运行痕迹和日复盘收成一条闭环，让 Edges 能根据实际跑出来的情况改进自己。痕迹可以来自 Langfuse，也可以只来自本地 session。
 <!-- edges-entries-local:end -->
