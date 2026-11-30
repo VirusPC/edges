@@ -4,9 +4,9 @@ description: 需要 dream：后台自动整理对话记忆并产出可复用知�
 metadata:
   edges-type: task
   edges-title: dream — 自动整理对话记忆并产生知识
-  edges-tasks-status: backlog
+  edges-tasks-status: cancelled
   edges-task-priority: medium
-  edges-updated-at: '2026-09-27T09:30:00+08:00'
+  edges-updated-at: '2026-11-30T16:52:02.662Z'
 ---
 
 缺的是后台自动把对话记忆整理成可复用知识的 dream；做成后应有一套可跑的 dream 流程，而不是再靠人手动复盘。
@@ -30,3 +30,5 @@ metadata:
 - [ ] 存在可描述、可触发的 dream 流程（文档或可加载 Skill/例程），明确输入是对话记忆、输出是可复用知识
 - [ ] 至少跑通一次自动整理（非纯手动 edges-create-notes），产出可核对的知识条目或笔记
 - [ ] 书面划清：dream ≠ 手动复盘；STAR 不作为复盘模板
+
+**已由第一期覆盖，取消（2026-12-01）：** 观察项目下的「结合运行监控与日复盘，让 Edges 自进化」（2026-11-30）经 grill 确认就是 Edges 的 dream 机制（受控自进化第一期）。本卡要的对话记忆到可复用知识的出口，在第一期里由 dream 例程继续沿用日复盘现有的笔记与任务路径承担，不另做一套，所以本卡 cancelled，后续进展看那张卡。本卡写下的边界仍然成立：dream 不是手动复盘，STAR 不作为复盘模板。决定见 ADR 0061 第 12 条。
