@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-30
+
 ### 随包技能
 
 - **破坏性：随包技能收成三个公开入口。** 只保留 `edges`、`edges-onboarding`、`edges-langfuse-agent-tracing`。`edges-memory-ask`、`edges-memory-remember`、`edges-memory-add-type`、`edges-create-notes`、`edges-create-tasks`、`edges-tasks-classify` 并入 `edges` 的 `references/`，不留同名目录或软链。已安装的旧副本需重新 `edges skills init` 才会换成新包里的内容；init 不会删除本机上已经装好的旧目录。见 ADR 0054、ADR 0055。
