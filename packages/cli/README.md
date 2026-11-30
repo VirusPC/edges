@@ -304,7 +304,7 @@ edges --scope /absolute/project --super routines list
 edges --scope /absolute/project --all routines list
 ```
 
-`routines init`（或 `init routines`）显式采用模块，无参 `init` 的默认集不变。不带 `--super` 时记录位于 `<scope>/.edges/routines/<name>/INDEX.md`；`--super` 创建、查询和 init 都使用 `<scope>/routines/`。名称为稳定的小写 kebab-case（1–64 字符），不加日期或 Project 分组。
+无参 `edges init` 的默认集包含 routines。`routines init` 与 `init routines` 仍只采用本模块。不带 `--super` 时记录位于 `<scope>/.edges/routines/<name>/INDEX.md`；`--super` 创建、查询和 init 都使用 `<scope>/routines/`。名称为稳定的小写 kebab-case（1–64 字符），不加日期或 Project 分组。
 
 `create` 需要名称和非空 `--description`，可带 `--body` 与重复的 `--metadata key=value`；`update` 修改说明、正文或 metadata。`get/update/delete` 接受名称或准确的入口路径，同名不唯一就报错。`list` 使用通用 `--filter` / `--group-by`；`--all` 只读，`--exclude routines` 排除模块。索引随 NodeService 的写入更新；查询沿已登记关系读取，不扫描目录补录孤立文件。
 
