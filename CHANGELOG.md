@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 初始化
 
 - **Git 根的新入口先核验 worktree。** `edges init` 只在新建 Git 仓库根（含 worktree 根）的 `AGENTS.md` 时写明：改 tracked 内容前先核验 git 顶层、`git worktree list`、当前分支和 status。下层目录和非 Git 目录不写这句。已经存在的 `AGENTS.md` 不补这句。
-- **无参 `edges init` 同时创建任务看板。** 不指定模块时，默认集是 memory、skills、tasks、notes、projects，会写出 `<scope>/.edges/tasks/README.md`，并登记到 `AGENTS.md` 指向的材料索引。`edges tasks init` 与 `edges init tasks` 仍只建这一块看板。routines 仍不在默认集里，要单独 `edges routines init`。
+- **无参 `edges init` 同时创建任务看板。** 不指定模块时，会写出 `<scope>/.edges/tasks/README.md`，并登记到 `AGENTS.md` 指向的材料索引。`edges tasks init` 与 `edges init tasks` 仍只建这一块看板。
+- **无参 `edges init` 默认集加入 routines。** 已初始化的仓库再跑无参 init 会补装尚未安装的默认模块。`edges <module> init` 仍只初始化该模块。见 ADR 0055、ADR 0056。
 - **接入时 skill 默认装进当前项目。** 推荐 `edges --scope . init -- -y`。`-g` 仍可用于本机用户目录。
 
 ### 随包技能
