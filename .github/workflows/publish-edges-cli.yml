@@ -62,7 +62,7 @@ jobs:
     environment: npm-publish
     permissions:
       id-token: write
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -113,3 +113,41 @@ jobs:
               pnpm --filter @viruspc/edges publish --no-git-checks --access public
               ;;
           esac
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          VER="${TAG#@viruspc/edges@}"
+          if gh release view "$TAG" >/dev/null; then
+            echo "GitHub Release already exists for $TAG"
+            exit 0
+          fi
+
+          NOTES="$(mktemp)"
+          trap 'rm -f "$NOTES"' EXIT
+          awk -v heading="## [$VER] - " '
+            /^## / {
+              if (in_version) exit
+              in_version = (index($0, heading) == 1)
+              next
+            }
+            in_version && NF {
+              has_notes = 1
+            }
+            in_version { print }
+            END { if (!has_notes) exit 1 }
+          ' packages/cli/CHANGELOG.md > "$NOTES" || {
+            echo "::error::No changelog notes found for $VER"
+            exit 1
+          }
+
+          if [[ "$VER" == *-* ]]; then
+            release_flag=--prerelease
+          else
+            release_flag=--latest
+          fi
+          git fetch --force origin "refs/tags/${GITHUB_REF_NAME}:refs/tags/${GITHUB_REF_NAME}"
+          gh release create "$TAG" --title "$VER" "$release_flag" --verify-tag --notes-file "$NOTES"

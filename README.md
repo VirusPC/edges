@@ -70,6 +70,14 @@ Edges 识别出 Agent 协作中的关键工作，并为各模块打磨专门的�
 
 接入后，直接通过对话使用：记下这次讨论、把想法整理成任务、查找过去的决策，或把有效做法沉淀为技能。你通过对话和成果审阅推进工作。
 
+也可以在终端手动安装 CLI。需要 Node.js 22.20 或更高版本。
+
+```bash
+npm install -g @viruspc/edges
+```
+
+[在 npm 查看 @viruspc/edges](https://www.npmjs.com/package/@viruspc/edges)
+
 ## 案例：把 Edges 用于个人大脑
 
 需要独立维护跨项目的个人积累时，也可以用一个仓库为个人大脑建立 **Personal Harness**，保存长期关心的目标、知识与方法，供 **Personal Agent** 持续使用。这个仓库整体承担共享 harness 的角色，是目录模型的一种应用。比如，手机上想到一个改进调研方式的点子，先让 Agent 记成任务，留下想做什么和缘由；几周后有时间，再在电脑上继续讨论和实施。换会话、换 Agent，仍可沿着保存的背景与进展接续。

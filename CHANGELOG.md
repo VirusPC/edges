@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 领域决策、术语表和实现计划不写进这份根 changelog，分别看 [`docs/adr/`](docs/adr/)、[`CONTEXT.md`](CONTEXT.md) 和 [`docs/superpowers/plans/`](docs/superpowers/plans/)。
 
+仓库级 1.x 已冻结在 1.7.0，不再切仓库级新版本。1.5.0 及更早版本的历史链接已失效，条目留在本文件。对外版本记录见 [CLI CHANGELOG](packages/cli/CHANGELOG.md)。
+
 ## [Unreleased]
 
 ### 初始化
@@ -40,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 文档与系统
 
+- **对外版本统一跟随 npm：** 仓库级 1.x 冻结在 1.7.0，对外版本以 npm 包 `@viruspc/edges` 为准。npm 发布成功后，GitHub Actions 自动为同一个 `@viruspc/edges@*` tag 创建 GitHub Release。
 - **删除 `grill-me`：** 仓库不再附带 `grill-me`。追问改用 `grill-with-docs`，它会同时写术语和 ADR。已从 `skills-lock.json` 和技能索引里移除。
 - **Edges 小助手：** 根 README 的公开实践与页首导航可以打开 https://edges-rag.viruspc.tech/ ，向 Edges 小助手询问框架仓相关问题。
 - **通用 skill 跟使用方内容仓走：** 不绑定 Edges 的通用 skill 和个人 harness 放使用方自己的内容仓，用 `edges compose` 挂进工作区。这份仓就是可组合的共享 `.edges`，目录由它自己定。框架不再使用 `shared-extensions/`，也不规定这些 skill 必须落在 `.edges/skills/managed/` 或仓根 `skills/managed/`。见 [ADR 0048](docs/adr/0048-retire-shared-extensions.md)。
@@ -302,12 +305,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 办公文档（`.docx` / `.xlsx` / `.pptx`）入库。
 - 未公开的专利交底材料。
 
-[Unreleased]: https://github.com/VirusPC/edges/compare/v1.7.0...HEAD
-[1.7.0]: https://github.com/VirusPC/edges/compare/v1.6.0...v1.7.0
-[1.6.0]: https://github.com/VirusPC/edges/releases/tag/v1.6.0
-[1.5.0]: https://github.com/VirusPC/edges/compare/v1.4.0...v1.5.0
-[1.4.0]: https://github.com/VirusPC/edges/compare/v1.3.0...v1.4.0
-[1.3.0]: https://github.com/VirusPC/edges/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/VirusPC/edges/compare/v1.1.0...v1.2.0
-[1.1.0]: https://github.com/VirusPC/edges/releases/tag/v1.1.0
-[1.0.0]: https://github.com/VirusPC/edges/releases/tag/v1.0.0
+[Unreleased]: https://github.com/VirusPC/edges/compare/%40viruspc%2Fedges%400.7.0...HEAD
+[1.7.0]: https://github.com/VirusPC/edges/compare/249b8f08ace090ac3e9da7c79d24977dea8e3ad9...137a813bd89c1a528187b1a075e5c1c657a49ea3
+[1.6.0]: https://github.com/VirusPC/edges/commit/249b8f08ace090ac3e9da7c79d24977dea8e3ad9

@@ -4,6 +4,10 @@
   "license": "MIT",
   "type": "module",
   "description": "Multi-command Edges CLI (notes, tasks, skills, and more)",
+  "homepage": "https://github.com/VirusPC/edges#readme",
+  "bugs": {
+    "url": "https://github.com/VirusPC/edges/issues"
+  },
   "publishConfig": {
     "access": "public"
   },
