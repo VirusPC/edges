@@ -225,7 +225,7 @@ _避免使用_：每次全量扫描、只用 Memory 代替全部材料、把查�
 _避免使用_：把所有类型都套进 remember、因技能入口合并而扩大发布或发送授权、只在 skill 说明里写沉淀时机、对未初始化类型施加沉淀义务、在硬约束里复述各类型创建与审批细则、笔记项目例程只在用户要求时才写而不提议、managed 技能未经同意就写入
 
 **框架随包技能**：
-随 `@viruspc/edges` 分发、供 Agent 安装的公开技能。当前已发布的仍是三个入口：`edges`（日常使用，含发现与沉淀）、`edges-onboarding`（接入、重装与迁移）、`edges-langfuse-agent-tracing`（接通或修复可观测性）。受控自进化第一期将改成：`edges` 与 `edges-onboarding` 仍是基础能力；另外公开一套附加技能包：`edges-observe`（接替 `edges-langfuse-agent-tracing`，下次发版硬切断、不留别名）、`edges-dream`，以及只创建 dream 例程的 `edges-create-dream-routine`。用户或项目自建的业务技能不是框架随包技能。见 ADR 0061、ADR 0054。
+随 `@viruspc/edges` 分发、供 Agent 安装的公开技能。受控自进化第一期起为五个入口：`edges`（日常使用，含发现与沉淀）与 `edges-onboarding`（接入、重装与迁移）仍是基础能力；另外公开一套附加技能包：`edges-observe`（观察层，接通或修复运行追踪并按时间窗拉取，接替 `edges-langfuse-agent-tracing`，自下一个框架版本起硬切断、不留别名）、`edges-dream`（复盘，出改进候选），以及只创建 dream 例程的 `edges-create-dream-routine`。0.7.0 及更早版本是三个入口（含 `edges-langfuse-agent-tracing`）。用户或项目自建的业务技能不是框架随包技能。见 ADR 0061、ADR 0054。
 _避免使用_：把业务技能算进随包入口、用旧的独立 ask / remember / create-notes 等名称指现行公开入口、为旧技能名保留别名或软链（硬切断，见 ADR 0055）、把观察复盘和创建例程融成一个 skill、把这三个附加 skill 并进 `edges` 的 references、为 `edges-langfuse-agent-tracing` 在下次发版后保留别名、用 edges-routine、edges-dream-routine 或 edges-create-routine 指创建 dream 例程的公开入口
 
 **分层初始化**：
@@ -371,7 +371,7 @@ _避免使用_：默认无人监督、把有人参与等同于不能递归改进
 _避免使用_：普通反馈闭环、知识更新、仅增加 meta 层级、未展开的 RSI
 
 **运行痕迹（Run Trace）**：
-Agent 一次实际运行留下的、可核对的证据。由 `edges-observe` 写入观察层，并按时间窗读出来。Langfuse 与本地 session 是两个后端，都是一等来源；例程二选一选的是哪个后端。它们是两条独立的沉淀路径：每台主机上的 agent Session 是一条路，整体 Langfuse 是另一条路。不对两路做跨源合并；即使描述同一次运行，也当作独立痕迹。一条 dream 例程只能由用户显式选定其中一条路径，不设默认，也不提供 both；需要两条都用时，再创建另一条例程。Langfuse 不是取得运行痕迹的前置条件。若该例程选定的路径缺失，在「范围」记录缺口，不把整次捕获判为失败。「本地 session」包括尚未进入 Langfuse 的本机编码会话。某一主机上的 Session 路径，由绑定该主机且选择了 Session 的 dream 例程读取。原始痕迹只留主机本地，不进 git；框架另定本地目录约定，不把 `/workspace/daily-scan/` 当框架约定。见 ADR 0061。
+Agent 一次实际运行留下的、可核对的证据。由 `edges-observe` 写入观察层，并按时间窗读出来。Langfuse 与本地 session 是两个后端，都是一等来源；例程二选一选的是哪个后端。它们是两条独立的沉淀路径：每台主机上的 agent Session 是一条路，整体 Langfuse 是另一条路。不对两路做跨源合并；即使描述同一次运行，也当作独立痕迹。一条 dream 例程只能由用户显式选定其中一条路径，不设默认，也不提供 both；需要两条都用时，再创建另一条例程。Langfuse 不是取得运行痕迹的前置条件。若该例程选定的路径缺失，在「范围」记录缺口，不把整次捕获判为失败。「本地 session」包括尚未进入 Langfuse 的本机编码会话。某一主机上的 Session 路径，由绑定该主机且选择了 Session 的 dream 例程读取。原始痕迹只留主机本地，不进 git；框架的主机本地目录约定是 `~/.local/share/edges/observe/<backend>/<拉取开始时刻>/`（2026-12-01 定，见 ADR 0061 实现备注），不把 `/workspace/daily-scan/` 当框架约定。见 ADR 0061。
 _避免使用_：把 Langfuse 当成唯一来源或优先来源、把两条路径对得上的运行自动合成一条、在同一条例程上同时打开两条路径、为路径选择设置默认值、把没有可核对正文的空 metadata 行当成运行痕迹、与评测报告混用、由同一次运行远程汇集各台主机的 session、把原始痕迹提交进 git、把 `/workspace/daily-scan/` 当框架约定
 
 **闭环捕获（Loop Capture）**：

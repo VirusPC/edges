@@ -8,12 +8,14 @@ export const SKILL_INSTALL_MANIFEST = ".edges-skills.json";
 /** Skills shipped with the current package. */
 export const OFFICIAL_BUNDLED_SKILLS = [
   "edges",
-  "edges-langfuse-agent-tracing",
+  "edges-create-dream-routine",
+  "edges-dream",
+  "edges-observe",
   "edges-onboarding",
 ] as const;
 
 /**
- * Official skill names removed when they were folded into `edges`.
+ * Official skill names removed when they were folded into `edges` or replaced.
  * Only these names are eligible on a machine that has no install manifest yet.
  */
 export const RETIRED_BUNDLED_SKILLS = [
@@ -23,10 +25,12 @@ export const RETIRED_BUNDLED_SKILLS = [
   "edges-create-notes",
   "edges-create-tasks",
   "edges-tasks-classify",
+  "edges-langfuse-agent-tracing",
 ] as const;
 
 /**
- * Content hashes of those skills as published on main before the fold (53dd032).
+ * Content hashes of those skills as published on main before the fold (53dd032)
+ * or, for edges-langfuse-agent-tracing, before the ADR 0061 hard cut (4726f96).
  * A directory that still matches one of these was not edited after install.
  */
 export const RETIRED_PUBLISHED_HASHES: Readonly<Record<string, readonly string[]>> = {
@@ -36,6 +40,7 @@ export const RETIRED_PUBLISHED_HASHES: Readonly<Record<string, readonly string[]
   "edges-create-notes": ["8f263b066929cb8e24087da237742126cefe4740b31db21dd18cf62dd6b55aa9"],
   "edges-create-tasks": ["a8657b0b5c360fa52cc2c57abd5b098aafbe1b992c98cec5690c9ab4371bf8a3"],
   "edges-tasks-classify": ["661f0cfdee14e80d2b255ff1efeddd39f728dec9c48719d2494278afcd0347c2"],
+  "edges-langfuse-agent-tracing": ["35f21762268acbceb0a1d630244571d4353edf5ba59ba0c3eb8a667ec7008d58"],
 };
 
 const PROJECT_SKILL_DIRS = [".agents/skills", ".claude/skills", ".codex/skills", ".cursor/skills"];

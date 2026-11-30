@@ -34,7 +34,9 @@ test("copyBundledSkills copies every remaining extensions skill and not the six 
   const expected = await skillDirs(sourceSkills);
   assert.deepEqual(expected, [
     "edges",
-    "edges-langfuse-agent-tracing",
+    "edges-create-dream-routine",
+    "edges-dream",
+    "edges-observe",
     "edges-onboarding",
   ]);
   assert.deepEqual(copied, expected);

@@ -4,15 +4,17 @@ status: accepted
 
 # 框架随包技能收成三个入口，发现与沉淀覆盖固定六类材料
 
-2026-11-26 用户确认第一轮 grill。框架对外只留 `edges`、`edges-onboarding`、`edges-langfuse-agent-tracing`；提问或动手前按固定六类材料做相关发现；沉淀沿用各类既有创建与审批规则。本 ADR 部分取代 ADR 0051 中「ask / remember 等必须保持独立技能」的条款。初始化、旧技能名兼容与存量 AGENTS 迁移已由 [ADR 0055](0055-layered-init-hard-cut-and-reach.md) 补全。
+2026-11-26 用户确认第一轮 grill。框架对外只留 `edges`、`edges-onboarding`、`edges-langfuse-agent-tracing`；提问或动手前按固定六类材料做相关发现；沉淀沿用各类既有创建与审批规则。本 ADR 部分取代 ADR 0051 中「ask / remember 等必须保持独立技能」的条款。初始化、旧技能名兼容与存量 AGENTS 迁移已由 [ADR 0055](0055-layered-init-hard-cut-and-reach.md) 补全。2026-12-01 起随包入口由 [ADR 0061](0061-controlled-self-evolution-v1-capture-and-outlet.md) 修订为五个（见 Decision #1 修订）。
 
-**Status:** accepted（尚未实现）
+**Status:** accepted
 
 **Amended by** [ADR 0055](0055-layered-init-hard-cut-and-reach.md)。
 
 **Amended by** [ADR 0058](0058-module-naming-and-capture-initiation.md)（六类官方呈现顺序以 0058 为准）。
 
 **Amended by** [ADR 0060](0060-deprecate-mcp-keep-installed.md)（MCP 标为已过时但不删除；旧随包技能只删 edges 自己装过且未改的副本）。
+
+**Amended by** [ADR 0061](0061-controlled-self-evolution-v1-capture-and-outlet.md)（2026-12-01 实现：随包入口由三个扩为五个——`edges`、`edges-onboarding` 仍是基础能力，附加技能包 `edges-observe`、`edges-dream`、`edges-create-dream-routine` 单独公开；`edges-langfuse-agent-tracing` 硬切断，不留别名。Decision #1 的入口清单以修订为准，六类材料与发现、沉淀规则不变。）
 
 **Supersedes in part:** [ADR 0051](0051-bundled-skills-single-entry.md)
 
@@ -24,6 +26,11 @@ status: accepted
    - `edges`：日常使用，覆盖记忆、笔记、技能、任务、例程、项目，并包含原独立技能 `edges-memory-ask`、`edges-memory-remember`、`edges-memory-add-type`、`edges-create-notes`、`edges-create-tasks`、`edges-tasks-classify` 的职责。
 
    用户或项目自建的业务技能保持独立，不并入 `edges`。CLI 与 MCP 能力不因技能入口减少而删除。`edges` 的 `SKILL.md` 仍是路由与共用约定，模块细节放在 `references/`，不把全部正文塞进一个文件。
+
+   **修订（2026-12-01，ADR 0061）：** 随包公开技能扩为五个。`edges` 与 `edges-onboarding` 仍是基础能力；受控自进化第一期新增一套附加技能包，单独公开，不融成一个 skill，也不并入 `edges` 的 references：
+   - `edges-observe`：观察层。接通或修复运行追踪（连通），并按时间窗口拉取运行痕迹；Langfuse 与本地 session 是两个后端。接替 `edges-langfuse-agent-tracing`，旧名硬切断，不留别名。
+   - `edges-dream`：复盘（dream）。调用 observe 取痕迹，路径内去重，提出 Harness 改进候选，并走既有笔记和任务出口。可单独加载跑一次，也可由 dream 例程按时刻调用。
+   - `edges-create-dream-routine`：只创建 dream 例程。创建时必须显式指定主机、时刻和路径（session 或 langfuse 二选一，无默认，拒绝 both）；不是通用 routine 书写入口。
 
 2. **官方材料类型是固定六类。** 发现与沉淀所覆盖的官方材料类型为：记忆（Memory）、笔记（Notes）、技能（Skills）、任务（Tasks）、例程（Routines）、项目（Projects）。不以「入口里登记了什么就发现什么」作为开放清单。这与「记忆」这一类内部仍可扩展 Memory Type 是不同的轴，不取消既有的可扩展 Memory Type。Compose 与 Artifacts 不是这六类中的材料，不因本决策进入发现清单。
 

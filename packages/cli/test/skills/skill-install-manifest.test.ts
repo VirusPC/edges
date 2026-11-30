@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import {
   OFFICIAL_BUNDLED_SKILLS,
+  RETIRED_BUNDLED_SKILLS,
+  RETIRED_PUBLISHED_HASHES,
   SKILL_INSTALL_MANIFEST,
   applyEdgesSkillCleanup,
   formatSkillCleanup,
@@ -111,4 +113,42 @@ test("directories outside the manifest and the retired list are left alone, and 
   for (const name of OFFICIAL_BUNDLED_SKILLS) {
     assert.equal(actions.some((action) => action.kind !== "unlink" && action.name === name), false);
   }
+});
+
+test("edges-langfuse-agent-tracing is retired by the ADR 0061 hard cut and the three dream skills are official", () => {
+  assert.deepEqual([...OFFICIAL_BUNDLED_SKILLS], [
+    "edges",
+    "edges-create-dream-routine",
+    "edges-dream",
+    "edges-observe",
+    "edges-onboarding",
+  ]);
+  assert.equal(OFFICIAL_BUNDLED_SKILLS.includes("edges-langfuse-agent-tracing" as never), false);
+  assert.ok((RETIRED_BUNDLED_SKILLS as readonly string[]).includes("edges-langfuse-agent-tracing"));
+  assert.ok((RETIRED_PUBLISHED_HASHES["edges-langfuse-agent-tracing"] ?? []).length > 0);
+});
+
+test("without a manifest, an unmodified edges-langfuse-agent-tracing install is deleted and a modified one is warned", async (t) => {
+  const root = await rootOf(t);
+  const cwd = path.dirname(path.dirname(root));
+  const dir = skill(root, "edges-langfuse-agent-tracing", "published\n");
+  const deleted = applyEdgesSkillCleanup(root, {
+    cwd,
+    publishedHashes: { "edges-langfuse-agent-tracing": [hashSkillDir(dir)] },
+  });
+  assert.equal(existsSync(dir), false);
+  assert.match(formatSkillCleanup(deleted, false), /removed edges-installed skill edges-langfuse-agent-tracing/);
+
+  const otherRoot = await rootOf(t);
+  const otherCwd = path.dirname(path.dirname(otherRoot));
+  const modified = skill(otherRoot, "edges-langfuse-agent-tracing", "local edit\n");
+  const warned = applyEdgesSkillCleanup(otherRoot, {
+    cwd: otherCwd,
+    publishedHashes: { "edges-langfuse-agent-tracing": ["not-this-hash"] },
+  });
+  assert.equal(existsSync(modified), true);
+  assert.match(
+    formatSkillCleanup(warned, false),
+    /edges-langfuse-agent-tracing was installed by edges but its contents changed/,
+  );
 });

@@ -8,6 +8,10 @@
 
 - **npm 包提供项目主页和问题反馈入口。** 包元数据指向 Edges 的 GitHub README 和 Issues。
 
+### 随包技能
+
+- **破坏性：受控自进化第一期，随包技能扩为五个公开入口。** `edges` 与 `edges-onboarding` 仍是基础能力；新增附加技能包 `edges-observe`（观察层：连通与按时间窗拉取运行痕迹，Langfuse 与本地 session 两个后端）、`edges-dream`（复盘：路径内去重、Harness 改进候选、当日复盘写 `.edges/dream/<routine-name>/<YYYY-MM-DDTHH-mm-ss+HH-mm>/`）、`edges-create-dream-routine`（只创建 dream 例程，必须显式指定主机、时刻、路径，拒绝 both）。`edges-langfuse-agent-tracing` 硬切断，不留别名：已安装副本若与 0.7.0 发布内容一致，再次 init 时删除；改过只警告。包内 `edges` 升到 0.5.0、`edges-onboarding` 升到 0.7.4，三个新技能各为 0.1.0。见 ADR 0061、ADR 0054。
+
 ## [0.7.0] - 2026-11-30
 
 ### 随包技能

@@ -76,8 +76,11 @@ test("install forwards the absolute bundled directory and inherits stdio", async
   const dir = resolveBundledSkillsDir();
   assert.equal(path.isAbsolute(dir), true);
   assert.equal(existsSync(path.join(dir, "edges", "SKILL.md")), true);
-  for (const removed of ["edges-note", "edges-compose", "edges-memory-init", "edges-langfuse-codex-cloud-tracing"]) {
+  for (const removed of ["edges-note", "edges-compose", "edges-memory-init", "edges-langfuse-codex-cloud-tracing", "edges-langfuse-agent-tracing"]) {
     assert.equal(existsSync(path.join(dir, removed)), false, removed);
+  }
+  for (const added of ["edges-observe", "edges-dream", "edges-create-dream-routine"]) {
+    assert.equal(existsSync(path.join(dir, added, "SKILL.md")), true, added);
   }
   for (const name of MOVED_SKILL_NAMES) {
     assert.equal(existsSync(path.join(dir, name)), false, name);
