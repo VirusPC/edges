@@ -109,3 +109,12 @@ status: accepted
 - 当天复盘正文落在例程所在仓库的 `.edges/dream/<routine-name>/<YYYY-MM-DDTHH-mm-ss+HH-mm>/`。公开大脑现有 `retrospectives/daily` 第一期搬家，缺开始时刻的按当时日程 05:00（Asia/Shanghai）补齐。Routine 模块已有稳定的 name 属性，第一期直接用，不必再加字段。
 - 「运行痕迹」由 edges-observe 写入并按时间窗读出；「闭环捕获」由 edges-dream 承担，它调用 observe。创建 dream 例程由 edges-create-dream-routine 负责。
 - 第一期完成标准见第 15 条，并已写入本卡的动作与完成标准。这场 grill 的设计取舍到此结束。
+
+## 实现备注（2026-12-01）
+
+第一期实现（`feat/controlled-self-evolution-v1`）补定以下实现细节，不重开已拍板的设计：
+
+- **主机本地 observe 目录。** 框架此前没有数据目录约定，定为 `~/.local/share/edges/observe/<backend>/<拉取开始时刻>/`（拉取开始时刻用文件名安全 ISO 8601，与复盘运行目录同一格式）。写在 `edges-observe` 的 SKILL.md 与 `references/pull-langfuse.md`、`references/pull-session.md`；不使用 `/workspace/daily-scan/`。
+- **拉取契约。** 调用方给 `from` / `to`（带偏移 ISO 8601，左闭右开）；每次拉取写 `pull.json`（backend、host、window、pulledAt、status、count），后端不可达或窗口内无数据记 `status=gap`，不算失败；缺口由 `edges-dream` 写进当日「范围」。Langfuse 路径走 `GET /api/public/v2/observations`（v4 events-only 实例没有 `/api/public/traces`）。
+- **硬切断落实。** CLI 随包清单 `OFFICIAL_BUNDLED_SKILLS` 换成五个（`edges`、`edges-create-dream-routine`、`edges-dream`、`edges-observe`、`edges-onboarding`）；`edges-langfuse-agent-tracing` 进入 `RETIRED_BUNDLED_SKILLS` 并登记 0.7.0 已发布内容哈希：未改过的已安装副本在再次 init 时删除，改过的只警告（沿用 ADR 0060 规则），不留别名。
+- **测试落点。** `packages/cli/test/skills/`：`observe-contract.test.ts`（连通与按时间窗拉取契约）、`dream-contract.test.ts`（缺口记录、路径内去重、运行目录与候选出口）、`create-dream-routine.test.ts`（临时仓库显式 host / 时刻 / 路径创建例程，无路径默认、拒绝 both）。
