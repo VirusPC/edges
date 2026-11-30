@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-01
+
 ### 文档与系统
 
 - **npm 包提供项目主页和问题反馈入口。** 包元数据指向 Edges 的 GitHub README 和 Issues。
