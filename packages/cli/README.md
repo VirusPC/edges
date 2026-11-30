@@ -36,7 +36,9 @@ edges --help
 
 CLI 运行时只读 `packages/cli/package.json` 的 `version`。发版只升这一处，并写入 `CHANGELOG.md`。
 
-版本合进 `main` 之后，在该提交上打 annotated tag `@viruspc/edges@<version>`（例如 `@viruspc/edges@0.2.2`）。发版 tag 必须是 annotated tag（`git tag -a`），轻量 tag 不会通过。推送这个 tag 会跑 [`.github/workflows/publish-edges-cli.yml`](../../.github/workflows/publish-edges-cli.yml)：先测试，再经 GitHub Environment `npm-publish` 人工放行，用 npm Trusted Publishing（OIDC）发布（`publishConfig.access` 为 `public`）。`version` 不含 `-` 时执行 `pnpm --filter @viruspc/edges publish --no-git-checks --access public`，不传 `--tag`，默认 dist-tag 是 `latest`。`version` 含 `-`（semver prerelease）时同一命令加上 `--tag beta`，不把该版本标成 `latest`。Node 22.20 自带 npm 10.9.3，publish job 在 `pnpm install` 之前执行 `npm install -g npm@^11.5.1`，因为 Trusted Publishing 需要 npm >= 11.5.1，而 `pnpm publish` 会交给 npm 上传。不建 GitHub Release。决定见 [ADR 0037](../../docs/adr/0037-npm-publish-via-github-actions.md)。
+版本合进 `main` 之后，在该提交上打 annotated tag `@viruspc/edges@<version>`（例如 `@viruspc/edges@0.2.2`）。发版 tag 必须是 annotated tag（`git tag -a`），轻量 tag 不会通过。推送这个 tag 会跑 [`.github/workflows/publish-edges-cli.yml`](../../.github/workflows/publish-edges-cli.yml)：先测试，再经 GitHub Environment `npm-publish` 人工放行，用 npm Trusted Publishing（OIDC）发布（`publishConfig.access` 为 `public`）。`version` 不含 `-` 时执行 `pnpm --filter @viruspc/edges publish --no-git-checks --access public`，不传 `--tag`，默认 dist-tag 是 `latest`。`version` 含 `-`（semver prerelease）时同一命令加上 `--tag beta`，不把该版本标成 `latest`。Node 22.20 自带 npm 10.9.3，publish job 在 `pnpm install` 之前执行 `npm install -g npm@^11.5.1`，因为 Trusted Publishing 需要 npm >= 11.5.1，而 `pnpm publish` 会交给 npm 上传。
+
+npm 发布成功后，workflow 自动为同一个 tag 创建 GitHub Release，标题用版本号，notes 取自本包 [CHANGELOG](CHANGELOG.md) 的对应版本小节。稳定版设为 Latest，beta 标为 prerelease。该 tag 已有 Release 时跳过。决定见 [ADR 0037](../../docs/adr/0037-npm-publish-via-github-actions.md)。
 
 合并后做一次（npm 上的 Trusted Publisher 若两天内没有成功发布会过期）：
 
