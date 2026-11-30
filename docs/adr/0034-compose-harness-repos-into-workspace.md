@@ -10,7 +10,7 @@ status: accepted
 
 本 ADR 补全 ADR 0032 的「接入方式」（code agent 经用户级配置接入大脑仓库、personal agent clone），并部分取代其 Consequences 里「其他仓库里的 code agent 接入大脑 harness」「团队这一层的 harness 仓库」两项未实现说明：接入方式改由本 ADR 规定（本地 clone + Compose block），实现仍待做。`--super` 跨多个仓库不在本 ADR 范围内。
 
-**Status:** accepted（ADR 0034；grill 确认于 2026-10-17，同日经十一轮修订，被推翻的做法见 Considered Options）
+**Status:** accepted（ADR 0034；grill 确认于 2026-10-17，同日经十一轮修订，被推翻的做法见 Considered Options；2026-12-01 由 ADR 0061 修订 Decision #7：dream 扩大为按主机调度的复盘机制，组合树整理不纳入第一期，第一期按例程每天跑）
 
 **See also:** ADR 0032（大脑是虚拟目录）
 
@@ -22,8 +22,8 @@ status: accepted
 4. **读写规则**：读 = 顺着目录树走。写：项目内就地的 `.edges/` 由人和 Agent 直接写，随代码提交；本地组合进来的仓库同样可以直接写，与 `.edges/` 一致，改完按该仓库自己的 git 流程提交。以后可加读写权限控制，且要和底层 Git 仓库权限关联（谁能读/写该仓），不另造一套独立 ACL；具体方案本 ADR 不定。
 5. **检索就是顺树走，不承诺大规模检索**：Agent 从入口开始，看各层 `README.md` / `AGENTS.md` 组成登记里的 name / description，选分支、逐层往下，最后读原文。维护要求仍然有用：每层子节点控制在几十个以内，过多就拆目录；name / description 要能帮模型判断该走哪个分支。edges 不承诺几千篇文档规模的检索，不建索引、不做向量库；需要这种能力的，用别的系统。
 6. **`AGENTS.md` 本身就是入口，不另做开场命令**：主流代码 Agent 开场本来就会读 `AGENTS.md`；Compose block 写在 `AGENTS.md` 里、算本层，Agent 开场就能看到各入口的路径和 name / description，再自己顺着路径往下走（见第 5 条）。不提供 `edges context` 命令，也不要求在客户端配置里加开场指令（第九轮修订，原因和回头再议的条件见 Considered Options）。`--super` 用的 `edges-materials.json` 只列同仓相对路径、不挂其他系统的 `AGENTS.md`，不能拿来当入口登记。
-7. **dream 是整理整棵组合树**：dream 是定时运行的 Agent，**入口是工作空间的 `AGENTS.md`（其 Compose block）**，从该入口出发自下而上走完整棵组合树（就地 `.edges/` + Compose block 挂上的本地仓库），而不是直接以大脑或团队库为入口——大脑 / 团队库是树上的上层节点，不是入口。整理包括记忆的合并与删除、目录结构清理、刷新各层 name / description，以及把可跨项目复用的内容经 PR 提升到上层仓库（大脑 / 团队库）。产出一律走 PR，由维护者审核。不把「提升」与「整理目录」拆成两套独立职责。每 24 小时检查一次，只有项目 harness 主分支自上次运行以来有新提交才运行，没有变化就跳过，省成本、把一天的变化攒成一批；整理结果仍一致时开 PR。dream 不消化收件箱、不维护远程索引。在哪运行（GitHub Actions 定时任务、自建机器 cron 等）和需要哪些权限另议。
-8. **分支记忆不做特殊标记**：分支上的记忆留在该分支自己的 `.edges/`，分支丢弃就随之消失；合入项目主分支时和代码在同一个 PR 里被审到。dream 的触发与提升素材仍看项目 harness 的主分支，分支上的零碎经验到不了被组合的仓库。中心化方案（Mem0、OpenViking、Hy Memory 等）所有写入进同一个库，只能靠事后打标签（如 `workspace_id`、`branch`）隔离，这是 git 分布式方案的一个优势。
+7. **dream 是按主机调度的复盘机制**（2026-12-01 由 ADR 0061 修订）：dream 由仓库里的 dream 例程调度。一条 dream 例程只负责一台主机，按该例程设定的时刻每天跑一次，调用框架随包的 dream skill。dream skill 读取该例程选定的那一条路径上的运行痕迹（Session 或 Langfuse，由用户为每条例程显式二选一），连同对话记录和新证据收成待判断的输入，再对 skill、记忆或规则、例程定义提出改进候选。候选写在被改文件所属仓库的原路径，开到该仓 main 的 PR，由维护者审核，不自动合并。同一仓库可以有多条 dream 例程，分别对应不同主机和时刻。第一期不沿用原先「每 24 小时检查一次，只有项目 harness 主分支自上次运行以来有新提交才运行」的跳过条件，因为对话和运行痕迹每天都会增加。原定义里的组合树整理仍是 dream 以后可以做的事，但不纳入第一期：从工作空间的 `AGENTS.md`（其 Compose block）入口出发，自下而上走完整棵组合树（就地 `.edges/` 加 Compose block 挂上的本地仓库），合并与删除记忆、清理目录结构、刷新各层 name / description，并把可跨项目复用的内容经 PR 提升到上层仓库（大脑或团队库）。以后做这一阶段时，入口仍是工作空间 `AGENTS.md`，大脑和团队库是树上的上层节点而不是入口；「提升」与「整理目录」仍不拆成两套独立职责；「主分支有新提交才运行」那条触发规则若还要用，也只用于这一阶段。dream 不消化收件箱、不维护远程索引。细节以 ADR 0061 为准。
+8. **分支记忆不做特殊标记**：分支上的记忆留在该分支自己的 `.edges/`，分支丢弃就随之消失；合入项目主分支时和代码在同一个 PR 里被审到。以后 dream 做组合树整理和提升时，提升素材仍看项目 harness 的主分支，分支上的零碎经验到不了被组合的仓库。中心化方案（Mem0、OpenViking、Hy Memory 等）所有写入进同一个库，只能靠事后打标签（如 `workspace_id`、`branch`）隔离，这是 git 分布式方案的一个优势。
 9. **暂不提供 `remember` 和收件箱**：它们原本只为没有本地 harness 的宿主（如 ChatGPT）准备，这类宿主已不在本 ADR 范围内。这里说的是此前设想的 MCP `remember` 工具和 `.edges/inbox/`，与现有的 `$edges-memory-remember` skill（往本地 `.edges/` 写记忆）无关。
 10. **Compose 需要 Domain、Service、CLI 三层一起改；traverse 须沿 Compose 边跨仓；CLI 至少支持 clone 与 pull，并需 push**：Compose 不是只加几个命令——Domain 要有 Compose 节点模型，Service 要能 clone / pull / push / 登记 / traverse，CLI 把这些能力暴露出来。**traverse 须沿 Compose 边走**：走到 Compose block 里登记的本地组合仓库时，继续跨仓向下遍历，而不是只遍历同仓子节点。已确认的最小 CLI 面：clone（把 Compose block 里登记的仓库拉到本机路径）与 pull（更新已有 clone）。CLI / Service 还需要对组合进来的仓库支持 **push**，且须兼容各仓自己的既有 git 流程（兼容现有流程），不另造一套提交流程。完整操作列表仍在 grill，本轮只确认 clone / pull / push / traverse，其余不定。入口条目的字段形态仍另议；clone 放在哪仍另议。（第十一轮修订）
 
@@ -53,17 +53,17 @@ status: accepted
 - **用会话启动 hook 保证注入：** 暂缓。各宿主的 hook 不统一；第九轮起连开场配置指令也不要求，靠 Agent 原生读 `AGENTS.md`。
 - **给分支记忆打标签隔离：** 否决。分支自己的 `.edges/` 已经天然隔离。
 - **检索时在线现建索引；向量加 BM25 混合检索、索引作为 CI 产物另存；直接用 PageIndex 开源代码：** 否决 / 暂不采用（早期轮次）；第六轮起 edges 不做大规模检索，这些都不在范围内。
-- **dream 按固定周期无条件运行，或每次有变化都立即运行：** 否决。前者在没有变化时白花成本，后者 PR 太碎、审不过来；改为每 24 小时检查且有变化才运行。
+- **dream 按固定周期无条件运行，或每次有变化都立即运行：** 否决。前者在没有变化时白花成本，后者 PR 太碎、审不过来；改为每 24 小时检查且有变化才运行。2026-12-01 由 ADR 0061 修订：第一期的 dream 是按主机调度的复盘，对话和运行痕迹每天都会增加，所以按例程每天跑；「有变化才运行」只留给以后的组合树整理阶段。
 - **MCP 动态加载 tools 来表示目录树：** 否决（早期轮次）；第六轮起不再有 MCP 入口。
 
 ## Consequences
 
 - Compose block 在作用域 `AGENTS.md` 的 `edges-compose` 区块。条目是本地目录链接，名字是链接文字，说明在破折号后，git 地址写 `remote: <url>`。Domain 收成 Compose 节点。`edges compose register` / `list` / `unregister` 经 NodeService 读写该区块。`unregister` 按名字去掉条目，不删除已 clone 的目录。`edges compose clone` 把 `remote` 克隆到条目中的目录；目录已是同一 origin 的检出时保持不动。`edges compose pull` 与 `edges compose push` 在该目录执行该仓库自己的 `git pull` / `git push`。traverse 沿 Compose 边进入该目录的 `AGENTS.md` 再向下，本层遍历同样包含这些边。
-- dream（入口为工作空间 `AGENTS.md` / Compose block，自下而上整理整棵组合树：合并/删除记忆、目录清理、刷新 name / description、经 PR 提升到大脑/团队库）及其调度（每 24 小时检查、主分支有变化才运行）待做。实现跟进不另开任务卡；以 Decision #10 为准。
-- 还没定的：Compose 在 register / list / unregister / clone / pull / push 与 traverse 之外的操作（仍在 grill）；dream 在哪运行、要看哪些项目仓库的主分支、读和开 PR 需要哪些权限。
+- dream 按 ADR 0061 实现：第一期是按主机调度的复盘机制，由 dream 例程每天调用框架随包的 dream skill，产出改进候选 PR，进度跟进见 ADR 0061 的任务卡。以工作空间 `AGENTS.md`（Compose block）为入口、自下而上整理整棵组合树并经 PR 提升到大脑或团队库，是 dream 以后可以做的事，不在第一期；做时再定调度（原先的「每 24 小时检查、主分支有变化才运行」可供参考）。
+- 还没定的：Compose 在 register / list / unregister / clone / pull / push 与 traverse 之外的操作（仍在 grill）；以后的组合树整理阶段在哪运行、要看哪些项目仓库的主分支、读和开 PR 需要哪些权限。第一期 dream 的运行位置由 dream 例程按主机决定，见 ADR 0061。
 - 未核实：主流代码 Agent 开场读到 `AGENTS.md` 的 Compose block 后，是否真的会顺着入口路径往下读。第九轮决定依赖这一点，验证与是否需要 `edges context` 的判断见任务卡 [评估是否需要 `edges context`](<../../.edges/tasks/project-memory/backlog/2026-10-17--评估是否需要-edges-context/INDEX.md>)。
 - 没有本地 harness 的对话框类宿主（如手机上的 ChatGPT）不由 edges 直接支持。
-- 经 dream 整理并提升的经验要等下一轮和 PR 合并后才对他人可见，可能隔天；在本机直接写组合仓库的，按该仓库自己的提交、推送节奏对他人可见。
+- 以后经 dream 整理并提升的经验，要等下一轮和 PR 合并后才对他人可见，可能隔天；第一期 dream 的改进候选同样要等 PR 合并才算采纳；在本机直接写组合仓库的，按该仓库自己的提交、推送节奏对他人可见。
 - 检索质量依赖目录结构和 name / description 写得好不好；edges 不承诺几千篇文档规模的检索。
 - 以后可做：为组合进来的仓库加读写权限控制，且要和底层 Git 仓库权限关联，不另造独立 ACL；本轮不定方案。
 - 术语见 `CONTEXT.md` 的「组合（Compose）」「外部记忆仓库登记」（均指向 AGENTS.md 的 Compose block）与「dream」。
