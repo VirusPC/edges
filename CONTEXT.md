@@ -57,8 +57,8 @@ _避免使用_：工作空间（Compose 语境下另有定义：就地 harness +
 _避免使用_：组合清单、Compose List、`compose.json`、`compose.yaml`、`~/.edges/compose.json`、`.edges/compose.json`、挂载表、记忆源清单（`memory-sources`）、复用 `--super` 的 `edges-materials.json` 表示跨仓库入口、远程入口、MCP 目录根、MCP `remember` / 收件箱（`.edges/inbox/`）、由 edges 维护的远程大库索引（PageIndex 式）、另造与 Git 无关的独立 ACL、把 Compose block 当成不算本层的旁路
 
 **dream**：
-按主机调度的复盘机制，也就是 Edges 的受控自进化第一期。复盘由公开 skill `edges-dream` 执行：它可以单独加载跑一次，也可以由 dream 例程按时刻调用，例程调度不是唯一用法。`edges-dream` 调用 `edges-observe` 读取该例程选定的那一个后端上的运行痕迹，连同对话记录和新证据收成待判断的输入，在路径内部和已落盘候选之间去重，再对 skill、记忆或规则、例程定义提出 Harness 改进候选，开 PR，不自动合并，合并才算人采纳；笔记和任务仍走现有出口。一条 dream 例程只负责一台主机，按该例程设定的时刻每天跑一次（框架默认本地 04:00）。每一条例程由用户在 Session 与 Langfuse 两个后端中显式二选一，不设默认，也不在同一条例程上同时打开两条；需要两条都用时，再创建另一条例程。dream 例程由单独公开的创建例程 skill（名称待定）在当前仓库里添加，同一仓库可以有多条，分别对应不同主机和时刻。当天复盘正文和清单写在例程所在仓库的 `.edges/dream/<routine-name>/` 下，目录名等于该例程已有的 name 属性；公开大脑现有 `retrospectives/daily` 第一期要搬进对应例程目录。现有公开大脑日复盘是其中一条，继续写笔记、任务和当日复盘，并改为调用 `edges-dream`。第一期不以「项目 harness 主分支有新提交」作为运行条件。从工作空间 `AGENTS.md`（Compose block）入口自下而上整理整棵组合树（合并与删除记忆、清理目录、刷新 name / description、经 PR 提升到大脑或团队库）仍是 dream 以后可以做的事，不在第一期；以后做时，入口仍是工作空间 `AGENTS.md`，「提升」与「整理目录」不拆成两套职责。见 ADR 0061、ADR 0034（Decision #7 已由 ADR 0061 修订）。
-_避免使用_：以大脑或团队库为 dream 入口、直接指向大脑、把本场设计当成与 dream 无关的另一套流程、把观察复盘和创建例程融成一个 skill、把这三个附加 skill 并进 `edges`、把组合树整理算进第一期、第一期以「主分支没新提交」跳过运行、在同一条例程上同时打开 Session 与 Langfuse、为路径选择设置默认值、让一条 dream 例程绑定多台主机、第一期把复盘正文继续写回 `retrospectives/daily`、把 `/workspace/daily-scan/` 当框架约定、消化收件箱、维护远程索引
+按主机调度的复盘机制，也就是 Edges 的受控自进化第一期。复盘由公开 skill `edges-dream` 执行：它可以单独加载跑一次，也可以由 dream 例程按时刻调用，例程调度不是唯一用法。`edges-dream` 调用 `edges-observe` 读取该例程选定的那一个后端上的运行痕迹，连同对话记录和新证据收成待判断的输入，在路径内部和已落盘候选之间去重，再对 skill、记忆或规则、例程定义提出 Harness 改进候选，开 PR，不自动合并，合并才算人采纳；笔记和任务仍走现有出口。一条 dream 例程只负责一台主机，按该例程设定的时刻每天跑一次（框架默认本地 04:00）。每一条例程由用户在 Session 与 Langfuse 两个后端中显式二选一，不设默认，也不在同一条例程上同时打开两条；需要两条都用时，再创建另一条例程。dream 例程由公开 skill `edges-create-dream-routine` 在当前仓库里添加，这个入口只创建 dream 例程，不是通用书写例程的入口。同一仓库可以有多条，分别对应不同主机和时刻。当天复盘正文和清单写在例程所在仓库的 `.edges/dream/<routine-name>/<YYYY-MM-DDTHH-mm-ss+HH-mm>/` 下，例如 `.edges/dream/daily-conversation-deposit/2026-12-01T05-00-00+08-00/`：第一层目录名等于该例程已有的 name 属性，第二层是该次运行开始时刻的文件名安全 ISO 8601 时间戳（主机本地时区带偏移，冒号改成连字符）。公开大脑现有 `retrospectives/daily` 第一期要搬进对应例程目录，已有按日文章没有精确开始时刻时，用当时日程 05:00（Asia/Shanghai）补成同样格式，例如 `2026-11-15T05-00-00+08-00`。现有公开大脑日复盘是其中一条，继续写笔记、任务和当日复盘，并改为调用 `edges-dream`。第一期不以「项目 harness 主分支有新提交」作为运行条件。从工作空间 `AGENTS.md`（Compose block）入口自下而上整理整棵组合树（合并与删除记忆、清理目录、刷新 name / description、经 PR 提升到大脑或团队库）仍是 dream 以后可以做的事，不在第一期；以后做时，入口仍是工作空间 `AGENTS.md`，「提升」与「整理目录」不拆成两套职责。见 ADR 0061、ADR 0034（Decision #7 已由 ADR 0061 修订）。
+_避免使用_：以大脑或团队库为 dream 入口、直接指向大脑、把本场设计当成与 dream 无关的另一套流程、把观察复盘和创建例程融成一个 skill、把这三个附加 skill 并进 `edges`、把组合树整理算进第一期、第一期以「主分支没新提交」跳过运行、在同一条例程上同时打开 Session 与 Langfuse、为路径选择设置默认值、让一条 dream 例程绑定多台主机、第一期把复盘正文继续写回 `retrospectives/daily`、把 `/workspace/daily-scan/` 当框架约定、用六段连字符或不带偏移的目录名、用下划线加四位偏移的目录名、用 Unix 秒数当目录名、消化收件箱、维护远程索引
 
 **根作用域（Root Scope）**：
 组织记忆与改进机制时选定的最外层范围，可面向个人、Agent、团队、公司或更大的系统；根代表所选主体或系统的作用域，其中的维护空间承载系统二。它相对于当前建模范围成立，可以独立存在，也可以纳入更大的作用域。以个人为主体时，根是大脑这个虚拟目录，位于此人自己的仓库之上；团队仓库的根沉淀的是团队在该目录下的经验。
@@ -225,8 +225,8 @@ _避免使用_：每次全量扫描、只用 Memory 代替全部材料、把查�
 _避免使用_：把所有类型都套进 remember、因技能入口合并而扩大发布或发送授权、只在 skill 说明里写沉淀时机、对未初始化类型施加沉淀义务、在硬约束里复述各类型创建与审批细则、笔记项目例程只在用户要求时才写而不提议、managed 技能未经同意就写入
 
 **框架随包技能**：
-随 `@viruspc/edges` 分发、供 Agent 安装的公开技能。当前已发布的仍是三个入口：`edges`（日常使用，含发现与沉淀）、`edges-onboarding`（接入、重装与迁移）、`edges-langfuse-agent-tracing`（接通或修复可观测性）。受控自进化第一期将改成：`edges` 与 `edges-onboarding` 仍是基础能力；另外公开一套附加技能包：`edges-observe`（接替 `edges-langfuse-agent-tracing`，下次发版硬切断、不留别名）、`edges-dream`，以及一个创建例程的公开 skill（对外名称待定）。用户或项目自建的业务技能不是框架随包技能。见 ADR 0061、ADR 0054。
-_避免使用_：把业务技能算进随包入口、用旧的独立 ask / remember / create-notes 等名称指现行公开入口、为旧技能名保留别名或软链（硬切断，见 ADR 0055）、把观察复盘和创建例程融成一个 skill、把这三个附加 skill 并进 `edges` 的 references、为 `edges-langfuse-agent-tracing` 在下次发版后保留别名
+随 `@viruspc/edges` 分发、供 Agent 安装的公开技能。当前已发布的仍是三个入口：`edges`（日常使用，含发现与沉淀）、`edges-onboarding`（接入、重装与迁移）、`edges-langfuse-agent-tracing`（接通或修复可观测性）。受控自进化第一期将改成：`edges` 与 `edges-onboarding` 仍是基础能力；另外公开一套附加技能包：`edges-observe`（接替 `edges-langfuse-agent-tracing`，下次发版硬切断、不留别名）、`edges-dream`，以及只创建 dream 例程的 `edges-create-dream-routine`。用户或项目自建的业务技能不是框架随包技能。见 ADR 0061、ADR 0054。
+_避免使用_：把业务技能算进随包入口、用旧的独立 ask / remember / create-notes 等名称指现行公开入口、为旧技能名保留别名或软链（硬切断，见 ADR 0055）、把观察复盘和创建例程融成一个 skill、把这三个附加 skill 并进 `edges` 的 references、为 `edges-langfuse-agent-tracing` 在下次发版后保留别名、用 edges-routine、edges-dream-routine 或 edges-create-routine 指创建 dream 例程的公开入口
 
 **分层初始化**：
 应用层（onboarding / 无参 `edges init`）默认装齐六类官方材料；CLI 底层按模块分开，`edges init` 只编排各模块，`edges <module> init` 只初始化该模块，并只在此时补该模块在 `AGENTS.md` 里的登记。硬约束只覆盖已初始化的模块。无参 `edges init` 在已初始化的仓库上，会补装新进入默认集且尚未安装的模块。硬约束正文按官方片段规则处理，不因补装而整块覆盖。见 ADR 0055、ADR 0056。
@@ -287,7 +287,7 @@ _避免使用_：仅指 Agent 生成的技能、未安装技能、全部本地�
 _避免使用_：仅指第三方技能、全部 Agent 技能、Project Memory 可直接改写的正文
 
 **Routine（例程）**：
-持续保留的例行工作定义，分别记录日程信息与执行内容，供接入平台的 Agent 读取并配置。实际触发和执行由接入平台负责，一份定义可以对应多次运行。每条例程已有稳定的 `name` 属性：入口是 `routines/<name>/INDEX.md`（默认为 `<scope>/.edges/routines/<name>/INDEX.md`），frontmatter 里的 `name` 为必填的小写 kebab-case（1 至 64 个字符），创建后不可更改。dream 复盘正文目录名用这个已有的 name。见 ADR 0061。
+持续保留的例行工作定义，分别记录日程信息与执行内容，供接入平台的 Agent 读取并配置。实际触发和执行由接入平台负责，一份定义可以对应多次运行。每条例程已有稳定的 `name` 属性：入口是 `routines/<name>/INDEX.md`（默认为 `<scope>/.edges/routines/<name>/INDEX.md`），frontmatter 里的 `name` 为必填的小写 kebab-case（1 至 64 个字符），创建后不可更改。dream 复盘结果目录的第一层用这个已有的 name，下一层是该次运行开始时刻的文件名安全 ISO 8601 时间戳。见 ADR 0061。
 _避免使用_：一次运行、一次性 Task、Project 分组、已启用的触发器、以为例程没有 name 再另加一个名称字段
 
 **安装技能（Install Skill）**：
@@ -379,8 +379,8 @@ _避免使用_：把 Langfuse 当成唯一来源或优先来源、把两条路�
 _避免使用_：把捕获当成直接改仓库、跳过捕获直接改 skill、与 Note 的「轻量知识捕获」混为一谈、由单一轮次远程汇集各台主机的 session、把观察和复盘融成一个 skill
 
 **dream 例程（Dream Routine）**：
-在仓库里调度 dream 的例程：绑定一台主机和一个时刻，调用 `edges-dream`。一条 dream 例程只负责一台主机。若选择 Session 路径，只处理这台主机上能读到的 agent session；若选择 Langfuse 路径，由这台主机去读整体 Langfuse。同一仓库可以有多条，分别对应不同主机和时刻。由单独公开的创建例程 skill（名称待定）在当前仓库里添加，不塞进 `edges-dream`，也不只作为 `edges` 例程能力的一种模板对外出现。每一条例程由用户在 session 与 langfuse 中显式二选一，不设默认，也不提供 both。当天复盘正文和清单写在该仓库 `.edges/dream/<routine-name>/` 下，目录名等于该例程已有的 name 属性。现有公开大脑日复盘是其中一条，接入后正文改写到对应 routine 目录，现有 `retrospectives/daily` 一并搬家。见 ADR 0061。
-_避免使用_：复盘例程（本场中途用过的临时名称）、把一条例程同时绑定多台主机、在同一条例程上同时打开 Session 与 Langfuse、为路径选择设置默认值、另开一条只跑 harness 改进而不做捕获的并行例程、把创建例程并进 `edges-dream` 或只藏在 `edges` 里、第一期仍把正文写回 `retrospectives/daily`
+在仓库里调度 dream 的例程：绑定一台主机和一个时刻，调用 `edges-dream`。一条 dream 例程只负责一台主机。若选择 Session 路径，只处理这台主机上能读到的 agent session；若选择 Langfuse 路径，由这台主机去读整体 Langfuse。同一仓库可以有多条，分别对应不同主机和时刻。由公开 skill `edges-create-dream-routine` 在当前仓库里添加；这个入口只创建 dream 例程，不塞进 `edges-dream`，也不是通用书写例程的入口。每一条例程由用户在 session 与 langfuse 中显式二选一，不设默认，也不提供 both。当天复盘正文和清单写在该仓库 `.edges/dream/<routine-name>/<YYYY-MM-DDTHH-mm-ss+HH-mm>/` 下，例如 `.edges/dream/daily-conversation-deposit/2026-12-01T05-00-00+08-00/`。现有公开大脑日复盘是其中一条，接入后正文改写到对应目录，现有 `retrospectives/daily` 一并搬家，缺开始时刻的按当时日程 05:00（Asia/Shanghai）补成同样格式，例如 `2026-11-15T05-00-00+08-00`。见 ADR 0061。
+_避免使用_：复盘例程（本场中途用过的临时名称）、把一条例程同时绑定多台主机、在同一条例程上同时打开 Session 与 Langfuse、为路径选择设置默认值、另开一条只跑 harness 改进而不做捕获的并行例程、把创建例程并进 `edges-dream` 或只藏在 `edges` 里、把 `edges-create-dream-routine` 当成通用书写例程的入口、第一期仍把正文写回 `retrospectives/daily`、用六段连字符或不带时区偏移的文件夹名、用下划线加四位偏移的文件夹名
 
 **Harness 改进候选（Harness Improvement Candidate）**：
 针对 skill、项目记忆或硬约束（规则）、例程定义提出的可审阅改动建议。受控自进化第一期以此为出口。候选写在被改文件所属仓库的原路径，开到该仓 main 的 PR，不自动合并；合并才算人采纳。框架 CLI 与实现代码的改动第一期只记为任务，不作为本出口直接改代码。见 ADR 0061。

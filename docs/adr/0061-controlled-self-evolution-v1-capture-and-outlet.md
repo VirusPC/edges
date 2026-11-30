@@ -4,7 +4,7 @@ status: accepted
 
 # 受控自进化第一期：这就是 dream，捕获之后出改进候选
 
-2026-11-30 至 2026-12-01，peng cheng 确认自进化任务卡前八轮 grill。本 ADR 记录第一期的范围：落地的是已有术语「受控自进化」，并且确认这就是 dream 机制。闭环捕获由 dream 例程承担，出口是可审阅的 harness 改进候选。候选写成对目标文件的拟改正文，开到所属仓库 main 的 PR，不自动合并。本地 session 与 Langfuse 都是一等来源，但是两条独立的沉淀路径：每台主机上的 agent Session 是一条路，整体 Langfuse 是另一条路，不对两路做跨源合并。观察、复盘和创建例程分成三个对外公开 skill，作为附加技能包，不并进作为基础能力的 edges，也不融成一个 skill：edges-observe 接替 edges-langfuse-agent-tracing，负责写入运行痕迹并按时间窗读出，Langfuse 与本地 session 是两个后端；edges-dream 可单独加载跑一次，也可由例程按时刻调用，它调用 observe 取痕迹、做路径内去重、提出改进候选，并走现有笔记和任务出口；创建例程另有一个公开 skill，名称待第九轮。创建出的 dream 例程调用 edges-dream。一条 dream 例程只负责一台主机，同一仓库可以有多条，分别对应不同主机和时刻。每一条例程由用户在 session 与 langfuse 中显式二选一，不设默认，也不在同一条例程上同时打开两条；需要两条都用时，再创建另一条例程。时刻可指定，框架默认本地 04:00。第六轮据此修订 ADR 0034 Decision #7 与术语表：dream 扩大为按主机调度的复盘机制，组合树整理和提升仍是 dream 以后可以做的事，但不纳入第一期；第一期按例程每天跑，不沿用「主分支没新提交就跳过」。原始运行痕迹只留主机本地、不进 git；当天复盘正文和清单写在例程所在仓库的 `.edges/dream/<routine-name>/` 下，目录名等于该例程已有的 name 属性；公开大脑现有 `retrospectives/daily` 第一期要搬进对应例程目录。框架仓里「把日复盘沉淀为 dream 机制」一卡并入本卡，「dream — 自动整理对话记忆并产生知识」一卡视为第一期已覆盖，公开大脑里的同类卡不并入。创建例程 skill 的对外名称，以及 `.edges/dream/<routine-name>/` 下是否再按日期分层，待第九轮。设计尚未实现；后续轮次可以修订尚未定下的细节，但不改已确认项除非再次确认。
+2026-11-30 至 2026-12-01，peng cheng 确认自进化任务卡九轮 grill。这场设计取舍到此结束。本 ADR 记录第一期的范围：落地的是已有术语「受控自进化」，并且确认这就是 dream 机制。闭环捕获由 dream 例程承担，出口是可审阅的 harness 改进候选。候选写成对目标文件的拟改正文，开到所属仓库 main 的 PR，不自动合并。本地 session 与 Langfuse 都是一等来源，但是两条独立的沉淀路径：每台主机上的 agent Session 是一条路，整体 Langfuse 是另一条路，不对两路做跨源合并。观察、复盘和创建例程分成三个对外公开 skill，作为附加技能包，不并进作为基础能力的 edges，也不融成一个 skill：edges-observe 接替 edges-langfuse-agent-tracing，负责写入运行痕迹并按时间窗读出，Langfuse 与本地 session 是两个后端；edges-dream 可单独加载跑一次，也可由例程按时刻调用，它调用 observe 取痕迹、做路径内去重、提出改进候选，并走现有笔记和任务出口；创建 dream 例程的公开 skill 叫 edges-create-dream-routine，只创建 dream 例程，不是通用书写例程的入口；创建出的例程调用 edges-dream。一条 dream 例程只负责一台主机，同一仓库可以有多条，分别对应不同主机和时刻。每一条例程由用户在 session 与 langfuse 中显式二选一，不设默认，也不在同一条例程上同时打开两条；需要两条都用时，再创建另一条例程。时刻可指定，框架默认本地 04:00。第六轮据此修订 ADR 0034 Decision #7 与术语表：dream 扩大为按主机调度的复盘机制，组合树整理和提升仍是 dream 以后可以做的事，但不纳入第一期；第一期按例程每天跑，不沿用「主分支没新提交就跳过」。原始运行痕迹只留主机本地、不进 git；当天复盘正文和清单写在例程所在仓库的 `.edges/dream/<routine-name>/<YYYY-MM-DDTHH-mm-ss+HH-mm>/` 下，例如 `.edges/dream/daily-conversation-deposit/2026-12-01T05-00-00+08-00/`：目录名先写例程已有的 name，再写该次运行开始时刻的文件名安全 ISO 8601 时间戳（时间为该例程所负责主机的本地时区并带偏移，把冒号改成连字符）。公开大脑现有 `retrospectives/daily` 第一期要搬进对应例程目录，已有按日文章没有精确开始时刻时，用当时日程 05:00（Asia/Shanghai）补成同样格式，例如 `2026-11-15T05-00-00+08-00`。框架仓里「把日复盘沉淀为 dream 机制」一卡并入本卡，「dream — 自动整理对话记忆并产生知识」一卡视为第一期已覆盖，公开大脑里的同类卡不并入。本卡的动作与完成标准已按上述决定写成定稿。设计尚未实现；实现阶段不改已确认项，除非再次确认。
 
 **Status:** accepted（尚未实现）
 
@@ -36,11 +36,15 @@ status: accepted
 
 12. **已有 dream 任务卡：并入 2026-11-17 那张，2026-09-27 那张视为已覆盖，公开大脑那张不并。** 框架仓 Project Memory 项目下的「把日复盘沉淀为 dream 机制」（2026-11-17）和本卡做的是同一件事：把已在跑的日复盘做成框架里通用、可调度、经 PR 入库的 dream。它并入本卡，背景合进本卡，原卡按「合并取消」关闭。同一项目下的「dream — 自动整理对话记忆并产生知识」（2026-09-27）要的是对话记忆到可复用知识的出口；第一期里由日复盘现有的笔记与任务路径承担，dream 例程继续写笔记、任务和当日复盘，所以不另做一套，原卡注明已由第一期覆盖后关闭。公开大脑里的「建立产物间自动流转的 dream 机制」（2026-11-15）是个人大脑里记忆、笔记、Edge、成稿之间的流转，范围不同，留在大脑仓，不并入、不改动；等框架 edges-dream 可调用后，再由大脑里的 dream 例程去接。
 
-13. **观察、复盘和创建例程各有一个对外入口，作为附加技能包，不并进 edges。** edges 和 edges-onboarding 仍是基础能力。新的三个是附加的一套技能包，应该单独公开，不把它们融成一个 skill，也不把创建例程只藏在 edges 已有的例程能力里。对外公开 skill 将是：edges、edges-onboarding、edges-observe、edges-dream，以及一个创建例程 skill（对外名称待第九轮）。edges-observe 接替现在的 edges-langfuse-agent-tracing：从「把会话接到 Langfuse」扩成观察层，负责写入运行痕迹并按时间窗读出来；Langfuse 与本地 session 是两个后端，例程二选一选的是哪个后端。下次发版硬切断旧名，不留别名。edges-dream 可单独加载跑一次；例程按时刻调用它，不是唯一用法。它调用 observe 取痕迹，做路径内去重，出改进候选，并走现有笔记和任务出口。创建 routine 文件是另一件事，不塞进 edges-dream。公开大脑日复盘不是第四个节点，是已在跑的一条例程，以后改为调用 edges-dream。人合并候选 PR 才算采纳。
+13. **观察、复盘和创建例程各有一个对外入口，作为附加技能包，不并进 edges。** edges 和 edges-onboarding 仍是基础能力。新的三个是附加的一套技能包，应该单独公开，不把它们融成一个 skill，也不把创建例程只藏在 edges 已有的例程能力里。对外公开 skill 将是：edges、edges-onboarding、edges-observe、edges-dream，以及 edges-create-dream-routine（见第 16 条）。edges-observe 接替现在的 edges-langfuse-agent-tracing：从「把会话接到 Langfuse」扩成观察层，负责写入运行痕迹并按时间窗读出来；Langfuse 与本地 session 是两个后端，例程二选一选的是哪个后端。下次发版硬切断旧名，不留别名。edges-dream 可单独加载跑一次；例程按时刻调用它，不是唯一用法。它调用 observe 取痕迹，做路径内去重，出改进候选，并走现有笔记和任务出口。创建 dream 例程是另一件事，由 edges-create-dream-routine 负责，不塞进 edges-dream，也不是通用书写例程的入口。公开大脑日复盘不是第四个节点，是已在跑的一条例程，以后改为调用 edges-dream。人合并候选 PR 才算采纳。
 
-14. **复盘正文按例程分目录写下 `.edges/dream/<routine-name>/`，公开大脑现有每日复盘第一期要搬家。** 原始运行痕迹只留主机本地、不进 git；框架另定本地目录约定，不把 `/workspace/daily-scan/` 当框架约定。当天复盘正文和清单写在例程所在仓库的 `.edges/dream/<routine-name>/` 下，目录名等于该例程的 name 属性。该目录下是否再按日期分层，待第九轮。改进候选、笔记、任务仍写被改对象的原路径，并开到所属仓库。公开大脑现有 `retrospectives/daily` 第一期要搬进对应 dream 例程的目录，接入后不再把正文写回旧路径。现状：Routine 模块已经有 name 属性。例程入口是 `routines/<name>/INDEX.md`（默认为 `<scope>/.edges/routines/<name>/INDEX.md`），frontmatter 里的 `name` 为必填、稳定的小写 kebab-case（1 至 64 个字符），创建后不可更改；`edges routines create` 以名称作为参数。第一期用这个已有的 name 作为 `.edges/dream/` 下的目录名，不必再加一个新的名称字段。本轮不实现补 name。
+14. **复盘正文按例程分目录写下 `.edges/dream/<routine-name>/`，公开大脑现有每日复盘第一期要搬家。** 原始运行痕迹只留主机本地、不进 git；框架另定本地目录约定，不把 `/workspace/daily-scan/` 当框架约定。不同例程写在不同子目录，目录名等于该例程已有的 name 属性。每次运行的结果再按格式化时间戳分成一层，见第 17 条。改进候选、笔记、任务仍写被改对象的原路径，并开到所属仓库。公开大脑现有 `retrospectives/daily` 第一期要搬进对应 dream 例程的目录，接入后不再把正文写回旧路径。现状：Routine 模块已经有 name 属性。例程入口是 `routines/<name>/INDEX.md`（默认为 `<scope>/.edges/routines/<name>/INDEX.md`），frontmatter 里的 `name` 为必填、稳定的小写 kebab-case（1 至 64 个字符），创建后不可更改；`edges routines create` 以名称作为参数。第一期用这个已有的 name 作为 `.edges/dream/` 下的目录名，不必再加一个新的名称字段。
 
-15. **第一期验收的已定部分。** 三个新的公开 skill 都进入一个已发布的框架版本（本场不发 npm，真到发版要另行点头）。edges-observe 要有接入与按时间窗拉取的约定测试。用新的创建例程 skill 在真实仓库里创建一条 dream 例程，必须显式选主机、时刻和路径，路径不预选也没有 both。edges-dream 用自动化测试覆盖缺口记录和路径内去重。至少两台主机、两条例程，一条走 Session，一条走 Langfuse，各自真实读到对应来源，Langfuse 路径要能拉到 observe 写入的痕迹，两条都按时刻自动跑满连续三天。至少一份真实候选 PR 满足四项：写在原路径、开到所属仓库 main、没有被自动合并、当日清单引用了它；第二天真实运行不对未合并的同一改进重复开 PR；不要求候选已被合并。公开大脑 05:00（Asia/Shanghai）日复盘经 PR 改为调用已发布版本的 edges-dream，由用户显式选一条路径，时刻仍是 05:00；正文改写到 `.edges/dream/<routine-name>/`，现有历史一并搬家；接入后真实产出至少一份当日复盘，引用候选或写明当天没有候选。这条例程可以算作上面两条之一。创建例程 skill 的对外名称，以及目录内如何按日期分层、历史文章怎么搬和原处如何说明，待第九轮补完后再把本卡的动作与完成标准写成定稿。
+15. **第一期完成标准。** 三个新的公开 skill（edges-observe、edges-dream、edges-create-dream-routine）都进入一个已发布的框架版本。edges-observe 要有接入与按时间窗拉取的约定测试。用 edges-create-dream-routine 在真实仓库里创建一条 dream 例程，必须显式选主机、时刻和路径，路径不预选也没有 both。edges-dream 用自动化测试覆盖缺口记录和路径内去重。发 npm 须另经用户点头，本设计阶段不发版。至少两台主机、两条例程，一条走 Session，一条走 Langfuse，各自真实读到对应来源，Langfuse 路径要能拉到 observe 写入的痕迹，两条都按时刻自动跑满连续三天。至少一份真实候选 PR 满足四项：写在原路径、开到所属仓库 main、没有被自动合并、当日清单引用了它；第二天真实运行不对未合并的同一改进重复开 PR；不要求候选已被合并。公开大脑 05:00（Asia/Shanghai）日复盘经 PR 改为调用已发布版本的 edges-dream，由用户显式选一条路径，时刻仍是 05:00；正文写到 `.edges/dream/<routine-name>/<YYYY-MM-DDTHH-mm-ss+HH-mm>/`，现有历史从 `retrospectives/daily` 一并搬家，并在原处留下说明或重定向；接入后真实产出至少一份当日复盘，引用候选或写明当天没有候选。这条例程可以算作上面两条之一。本卡的动作与完成标准已按本条写成定稿。
+
+16. **创建 dream 例程的公开 skill 叫 edges-create-dream-routine。** 它只创建 dream 例程，不是通用书写 routine 的对外入口。这样命名是为了突出整个自进化循环，与 edges-observe、edges-dream 组成附加技能包；edges、edges-onboarding 仍是基础能力。创建时必须让用户显式选择主机、时刻和路径，路径不预选也没有 both；生成的例程调用 edges-dream。
+
+17. **每次运行的复盘结果用文件名安全的 ISO 8601 时间戳分目录。** 路径是 `.edges/dream/<routine-name>/<YYYY-MM-DDTHH-mm-ss+HH-mm>/`，例如 `.edges/dream/daily-conversation-deposit/2026-12-01T05-00-00+08-00/`。时间为该次运行的开始时刻，用该例程所负责主机的本地时区，并在目录名里写出偏移；把 ISO 8601 里的冒号改成连字符，以便做目录名。当日正文和清单放在该目录里，可以保留 INDEX.md 这种现有写法。`<routine-name>` 等于该例程已有的 name 属性，不必另加字段。公开大脑现有 `retrospectives/daily` 下的历史文章一并搬进该日复盘例程对应的目录；已有按日文章没有精确开始时刻时，用当时日程 05:00（Asia/Shanghai）补成同样格式，例如 `2026-11-15T05-00-00+08-00`，使新旧目录一致。原处留下说明或重定向。第一期就做这次搬家。
 
 ## 已定边界
 
@@ -58,8 +62,10 @@ status: accepted
 - 不把 observe、dream、创建例程融成一个 skill，也不把这三个附加 skill 并进 edges 的 references，或只靠 edges 已有的例程能力作为创建例程的对外入口。
 - 下次发版硬切断 `edges-langfuse-agent-tracing`，不留别名。
 - 原始运行痕迹不进 git；不把 `/workspace/daily-scan/` 当框架约定。
-- 第一期要把公开大脑现有 `retrospectives/daily` 搬进对应的 `.edges/dream/<routine-name>/`，接入后不再把正文写回旧目录。
-- 创建例程 skill 的对外名称，以及 `.edges/dream/<routine-name>/` 下是否再按日期分层，待第九轮再定。本轮不实现补 name：Routine 模块已经有稳定的 name 属性。
+- 第一期要把公开大脑现有 `retrospectives/daily` 搬进对应的 `.edges/dream/<routine-name>/<YYYY-MM-DDTHH-mm-ss+HH-mm>/`，接入后不再把正文写回旧目录。已有按日文章没有精确开始时刻时，用当时日程 05:00（Asia/Shanghai）补成同样格式。
+- 创建 dream 例程的公开 skill 是 edges-create-dream-routine，不是通用书写例程的入口，也不使用 edges-routine、edges-dream-routine 或 edges-create-routine 这些名字。
+- 运行结果目录用文件名安全的 ISO 8601 时间戳（`YYYY-MM-DDTHH-mm-ss+HH-mm`），不用只按日历日、不用六段连字符、不用下划线加四位偏移、也不用 Unix 秒数。
+- Routine 模块已经有稳定的 name 属性，不必再加名称字段。
 
 ## Considered Options
 
@@ -84,6 +90,13 @@ status: accepted
 - 公开 edges-observe 与 edges-dream，创建 routine 分开做但不另开公开 skill，走已有 edges 的例程能力，dream 例程只是一种模板。否决：edges 只是基础能力；新的这三个是附加的一套技能包，应该单独公开。
 - 维持三个对外入口，把 dream 并进 edges 的 references，不单独公开 edges-dream。否决：单独加载跑一次会变绕，也和「edges-dream 可单独加载」不一致。
 - 第一期不搬公开大脑现有的 `retrospectives/daily`，接入后正文仍写回原目录。否决：用户确认要搬家；`.edges/dream/` 下还要按例程再分目录，目录名等于例程名。
+- 创建例程的公开 skill 叫 edges-routine，作为通用书写例程的入口，dream 例程只是其中一种模板。否决：用户要突出整个自进化循环，使用单独的名字 edges-create-dream-routine，并且这个入口只创建 dream 例程。
+- 叫 edges-dream-routine，或叫 edges-create-routine。否决：前者没有「创建」，后者只强调创建、没有点出自进化循环；正式名称是 edges-create-dream-routine。
+- 只按日历日写成 `.edges/dream/<routine-name>/<YYYY-MM-DD>/`。否决：不同轮次跑出来的结果需要完整的格式化时间戳，不能只靠日期区分。
+- 日期放上层，写成 `.edges/dream/<YYYY-MM-DD>/<routine-name>/`。否决：同一条例程的历史会被拆到许多日期目录里，和「不同 routine 分不同目录」不一致。
+- 只把新写的正文落到新目录，历史文章仍留在 `retrospectives/daily`。否决：第一期结束时仍会有两套每日复盘目录，和「要搬家」不一致。
+- 用 Unix 秒数作为运行结果目录名。否决：用户要求格式化的、接近 ISO 8601 的时间戳。
+- 写成六段连字符、不带 T 也不带时区（例如 `2026-12-01-05-00-00`），或写成日期下划线再接时间和四位偏移（例如 `2026-12-01_05-00-00+0800`）。否决：用户确认采用文件名安全的 ISO 8601：`YYYY-MM-DDTHH-mm-ss+HH-mm`，例如 `2026-12-01T05-00-00+08-00`。
 
 ## Consequences
 
@@ -92,7 +105,7 @@ status: accepted
 - 「闭环捕获」按本轮标明：由 dream 例程承担，一条只负责一台主机，同一仓库可以有多条，每天按例程时刻跑。
 - 「Harness 改进候选」保持：写在被改文件所属仓库的原路径，开到该仓 main。
 - 框架仓「把日复盘沉淀为 dream 机制」一卡已并入本卡并按合并取消关闭；「dream — 自动整理对话记忆并产生知识」一卡注明由第一期覆盖后关闭。本卡「非目标」已去掉「不是 CONTEXT.md 那个 dream」「不并入 2026-11-17 那张卡」的旧说法。
-- 框架随包技能将从现在的三个入口，改成 edges、edges-onboarding 两个基础入口，外加 edges-observe、edges-dream 和创建例程 skill 这一套附加包。ADR 0054 与 `packages/skills` 说明在实现和发版时一并修订；下次发版硬切断 `edges-langfuse-agent-tracing`。
-- 当天复盘正文落在例程所在仓库的 `.edges/dream/<routine-name>/`；公开大脑现有 `retrospectives/daily` 第一期搬家。Routine 模块已有稳定的 name 属性，第一期直接用，不必再加字段。
-- 「运行痕迹」由 edges-observe 写入并按时间窗读出；「闭环捕获」由 edges-dream 承担，它调用 observe。
-- 第一期验收的已定部分见第 15 条。创建例程 skill 的对外名称，以及目录内如何按日期分层和历史怎么搬，待第九轮补完后再把本卡的动作与完成标准写成定稿。
+- 框架随包技能将从现在的三个入口，改成 edges、edges-onboarding 两个基础入口，外加 edges-observe、edges-dream 和 edges-create-dream-routine 这一套附加包。ADR 0054 与 `packages/skills` 说明在实现和发版时一并修订；下次发版硬切断 `edges-langfuse-agent-tracing`。
+- 当天复盘正文落在例程所在仓库的 `.edges/dream/<routine-name>/<YYYY-MM-DDTHH-mm-ss+HH-mm>/`。公开大脑现有 `retrospectives/daily` 第一期搬家，缺开始时刻的按当时日程 05:00（Asia/Shanghai）补齐。Routine 模块已有稳定的 name 属性，第一期直接用，不必再加字段。
+- 「运行痕迹」由 edges-observe 写入并按时间窗读出；「闭环捕获」由 edges-dream 承担，它调用 observe。创建 dream 例程由 edges-create-dream-routine 负责。
+- 第一期完成标准见第 15 条，并已写入本卡的动作与完成标准。这场 grill 的设计取舍到此结束。

@@ -117,5 +117,5 @@ format: ordinary
 - [对外入口叫 Edges 小助手，homepage 指向站点根](<project_public_knowledge_qa_trial/INDEX.md>) — 改根 README 公开实践、页首导航或 GitHub 仓库 homepage 时打开：链接文案是 Edges 小助手，地址 https://edges\-rag.viruspc.tech/；homepage 用 https://edges.viruspc.tech。公开文案不写「试用」或访问网络限制。
 - [递归 Project：直属材料分组与统一选择](<project_recursive_projects/INDEX.md>) — 递归 Project 已实现并验证：直属材料、全局 \-\-project、按最早 Task 日期迁移七组；163 Task、160 日志及共享图片保真。说明归属、删除与迁移恢复边界。
 - [个人大脑跨客户端与工作空间接入](<project_personal_brain_client_workspace_access/INDEX.md>) — 个人大脑接入各 Agent 客户端的检索入口：主路径是跨客户端复用同一大脑；取舍与开放问题见 ADR 0053。
-- [受控自进化第一期的范围与出口](<project_controlled_self_evolution_v1/INDEX.md>) — 设计或实现 Edges 受控自进化或 dream 时打开：附加技能包是 edges\-observe、edges\-dream 和单独的创建例程 skill（名称待定），不并进 edges；复盘正文写在 .edges/dream/\<routine\-name\>/，公开大脑 retrospectives/daily 第一期要搬家；一条例程一台主机，路径显式二选一。
+- [受控自进化第一期的范围与出口](<project_controlled_self_evolution_v1/INDEX.md>) — 设计或实现 Edges 受控自进化或 dream 时打开：附加技能包是 edges\-observe、edges\-dream 和只创建 dream 例程的 edges\-create\-dream\-routine；复盘正文写在 .edges/dream/\<routine\-name\>/\<YYYY\-MM\-DDTHH\-mm\-ss\+HH\-mm\>/，例如 2026\-12\-01T05\-00\-00\+08\-00；公开大脑 retrospectives/daily 第一期要搬家；完成标准已写入任务卡。
 <!-- edges-entries-local:end -->
