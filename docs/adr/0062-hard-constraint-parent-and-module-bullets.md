@@ -55,4 +55,5 @@ Edges可以为仓库里的任意目录，添加harness 能力，积累可复用�
 - 官方硬约束片段不再按类型规定沉淀时机，也不再写默认落盘规则和例外。
 - `compose` 可以出现在硬约束子条目里，但术语上仍不算官方材料类型。
 - 定位用的 `<!-- edges-seed:xxx -->` 不再出现在正文。CLI 用总约束与子条目的官方原文识别并刷新官方片段（见下条）。
+- 随包日常入口 `edges` skill 的官方 description、正文目录、模块顺序，以及「模块通用操作」里对 `--super` 等关键参数的讲解，见 [ADR 0063](0063-edges-skill-official-structure.md)。该 skill 的 description 与本 ADR 硬约束总约束是两份不同的官方文案，不可互相替换。
 - 已实现（2026-12-01）：官方片段刷新为嵌套列表，识别靠总约束官方原文和 `  - <id>：` 子条目原文，不再在正文插入 `<!-- edges-seed:xxx -->`；区块仍由 `<!-- edges-constraints:start/end -->` 包围。落点：总约束、compose 子条目与旧官方句在 `packages/cli/src/domain/config/constraint-seeds.ts`，六类子条目与顺序在 `packages/cli/src/domain/config/material-types.ts`，嵌套列表的生成、按原文刷新与旧 seed 分段格式迁移在 `AgentsNode.refreshConstraintSeeds`，compose 子条目由 init service 按本层 compose/README 登记判定。

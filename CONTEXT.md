@@ -225,8 +225,12 @@ _避免使用_：每次全量扫描、只用 Memory 代替全部材料、把查�
 _避免使用_：把所有类型都套进 remember、因技能入口合并而扩大发布或发送授权、把已取消的默认落盘规则或按类型时机句写回官方硬约束片段、在硬约束子条目里写沉淀规则或例外、在硬约束里复述各类型创建与审批细则
 
 **框架随包技能**：
-随 `@viruspc/edges` 分发、供 Agent 安装的公开技能。受控自进化第一期起为五个入口：`edges`（日常使用，含发现与沉淀）与 `edges-onboarding`（接入、重装与迁移）仍是基础能力；另外公开一套附加技能包：`edges-observe`（观察层，接通或修复运行追踪并按时间窗拉取，接替 `edges-langfuse-agent-tracing`，自下一个框架版本起硬切断、不留别名）、`edges-dream`（复盘，出改进候选），以及只创建 dream 例程的 `edges-create-dream-routine`。0.7.0 及更早版本是三个入口（含 `edges-langfuse-agent-tracing`）。用户或项目自建的业务技能不是框架随包技能。见 ADR 0061、ADR 0054。
+随 `@viruspc/edges` 分发、供 Agent 安装的公开技能。受控自进化第一期起为五个入口：`edges`（日常使用，含发现与沉淀）与 `edges-onboarding`（接入、重装与迁移）仍是基础能力；另外公开一套附加技能包：`edges-observe`（观察层，接通或修复运行追踪并按时间窗拉取，接替 `edges-langfuse-agent-tracing`，自下一个框架版本起硬切断、不留别名）、`edges-dream`（复盘，出改进候选），以及只创建 dream 例程的 `edges-create-dream-routine`。0.7.0 及更早版本是三个入口（含 `edges-langfuse-agent-tracing`）。用户或项目自建的业务技能不是框架随包技能。日常入口 `edges` 的官方文案与正文结构见「edges 总入口 skill」。见 ADR 0061、ADR 0054、ADR 0063。
 _避免使用_：把业务技能算进随包入口、用旧的独立 ask / remember / create-notes 等名称指现行公开入口、为旧技能名保留别名或软链（硬切断，见 ADR 0055）、把观察复盘和创建例程融成一个 skill、把这三个附加 skill 并进 `edges` 的 references、为 `edges-langfuse-agent-tracing` 在下次发版后保留别名、用 edges-routine、edges-dream-routine 或 edges-create-routine 指创建 dream 例程的公开入口
+
+**edges 总入口 skill**：
+随包日常入口 `edges`。description 写清 Edges 是什么、含哪几类内容、何时加载；正文只按模块类型、模块通用操作、模块特定操作、不要用本 skill 的时候这一顺序组织。模块通用操作里用「关键参数」小节先详写 `--super`，再分别写清 `--scope`、`--project`、`--all`。它的 description 定稿与硬约束官方片段的总约束是两份不同的官方文案，不可互相改写。见 ADR 0063、ADR 0062。
+_避免使用_：把 skill description 和硬约束总约束当成同一段原文互相替换、把关键参数写成一句带过、用「先选模块」表或追加章节代替这四节、把 onboarding / observe / dream 写进 description 当加载条件、把整理对话或开卡列入「不要用本 skill」
 
 **分层初始化**：
 应用层（onboarding / 无参 `edges init`）默认装齐六类官方材料；CLI 底层按模块分开，`edges init` 只编排各模块，`edges <module> init` 只初始化该模块，并只在此时补该模块在 `AGENTS.md` 里的登记。硬约束只覆盖已初始化的模块。无参 `edges init` 在已初始化的仓库上，会补装新进入默认集且尚未安装的模块。硬约束正文按官方片段规则处理，不因补装而整块覆盖。见 ADR 0055、ADR 0056。
@@ -234,7 +238,7 @@ _避免使用_：把默认全装做成 CLI 单次模块 init 也写下六类脚�
 
 **硬约束官方片段**：
 系统入口 `AGENTS.md` 同一个 `edges-constraints` 区块内的受管正文：一条总约束 bullet，加上各已初始化模块的 sub-bullet。模块名用英文标准术语，说明用中文。正文不夹定位注释。总约束说明 Edges 能为仓库里的任意目录添加 harness 能力，并写「用户提问时、agent 动手前，先根据 `edges` skill 查询相关材料和约束，再进行回复和行动」，以及「同时，注意随时沉淀新的内容」。子条目只描述各模块装什么内容，顺序为 memory、skills、notes、tasks、routines、projects。本层已组合其他仓库时，再加一条 compose 子条目；未组合则不写。第一次初始化任一官方材料类型时写入总约束，之后再装别的类型不改它；每初始化一个类型，补上该类型的子条目。只补缺失的，或仍与官方原文一致的；用户改过的句子和区块外文字不覆盖。入口不点审批闸门。本仓自己的规则写在官方列表外的另一条顶层 bullet。定稿全文见 ADR 0062。
-_避免使用_：每类各写一段完整片段并逐字重复共性句、把共用主旨和特殊点写成夹注释的长段而不是总约束加子条目、在正文里穿插定位注释、把 observe 或 dream 列为硬约束模块、把 compose 当成第七类官方材料、未组合却写入 compose 子条目、整块覆盖已改过的硬约束、把用户写的条目当成可刷新片段、为每个模块拆独立硬约束区块、把未初始化的类型写入本层硬约束、在入口片段里点出各类审批闸门、把逐层查或 `edges <模块>` 写回总约束、在子条目里写检索触发条件或沉淀规则、改写 ADR 0062 定稿的空格或标点
+_避免使用_：每类各写一段完整片段并逐字重复共性句、把共用主旨和特殊点写成夹注释的长段而不是总约束加子条目、在正文里穿插定位注释、把 observe 或 dream 列为硬约束模块、把 compose 当成第七类官方材料、未组合却写入 compose 子条目、整块覆盖已改过的硬约束、把用户写的条目当成可刷新片段、为每个模块拆独立硬约束区块、把未初始化的类型写入本层硬约束、在入口片段里点出各类审批闸门、把逐层查或 `edges <模块>` 写回总约束、在子条目里写检索触发条件或沉淀规则、改写 ADR 0062 定稿的空格或标点、用 edges 总入口 skill 的 description 替换硬约束总约束
 
 **专项工作区（Initiative Workspace）**：
 围绕一个明确目标持续组织材料、状态和产出的有边界工作空间；可直接产生需要提炼为 Edge 的经验。
