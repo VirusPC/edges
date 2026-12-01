@@ -55,6 +55,7 @@ import {
 } from "./modules.js";
 import { migrateScopeMaterialIndex } from "./migrate-scope-readme.js";
 import { getInitializedConstraintTypes } from "../../domain/operations/constraint-seeds.js";
+import { ComposeReadmeNode, composeReadmePath } from "../../domain/models/compose/compose-readme-node.js";
 
 export type { InitMemoryOptions };
 
@@ -431,7 +432,9 @@ async function refreshConstraintSeeds(target: string, options: MaterialOptions):
     readme.localChildren.map((child) => child.id),
     materialHarnessRoot(target, options),
   );
-  if (!agents.refreshConstraintSeeds(initialized)) return;
+  const compose = await service.get(composeReadmePath(target, options), ComposeReadmeNode);
+  const composed = (compose?.entries().length ?? 0) > 0;
+  if (!agents.refreshConstraintSeeds(initialized, composed)) return;
   await service.update(agents, { body: agents.body });
 }
 

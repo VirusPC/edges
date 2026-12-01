@@ -8,7 +8,7 @@ import { NodeService } from "../node/node-service.js";
 
 export type ProjectSelectionOptions = { super?: boolean };
 
-/** Projects collection for one material face: `<scope>/.edges/projects`, or `<scope>/projects` with --super. */
+/** Projects collection for one material face: `<scope>/.edges/projects`, or `<scope>/projects` with @external-target. */
 export function projectsCollectionRoot(scope: string, options: ProjectSelectionOptions = {}): string {
   return path.dirname(placeHarnessMaterial(scope, "projects", { super: options.super === true }).absPath);
 }

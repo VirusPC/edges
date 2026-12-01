@@ -15,7 +15,7 @@ export function ignoredInstallTokens(
 }
 
 const AFTER_HELP = `
-Without --super, materials land under <scope>/.edges. --super uses <scope>/<module>/ and adds one constraints line. Selected --project still wins for the material root.
+A plain --scope directory lands materials under <scope>/.edges. --scope @external-target (or <path>/@external-target) uses <scope>/<module>/ and adds one constraints line. --super is a deprecated temporary alias with the same effect. Selected --project still wins for the material root.
 Project initialization registers materials on INDEX.md without creating AGENTS.md.
 Tokens after -- are forwarded only to the bundled skills install step.
   edges init -- -y --agent '*'
@@ -25,9 +25,9 @@ CREATED WHEN NO MODULE IS GIVEN
   memory types: feedback, project, reference
   skills: managed and referenced type indexes, then install bundled skills
   harness index entries: tasks, notes, projects, routines
-  tasks board: <scope>/.edges/tasks/README.md (--super: <scope>/tasks/README.md)
+  tasks board: <scope>/.edges/tasks/README.md (@external-target: <scope>/tasks/README.md)
   notes/projects/routines org lists: <scope>/.edges/notes/README.md, <scope>/.edges/projects/README.md, <scope>/.edges/routines/README.md
-    (--super: <scope>/notes/README.md, <scope>/projects/README.md, <scope>/routines/README.md)
+    (@external-target: <scope>/notes/README.md, <scope>/projects/README.md, <scope>/routines/README.md)
 
 NOT CREATED HERE
   user memory, evaluation, and observation
@@ -38,7 +38,7 @@ export function addInitCommand(program: Command, ctx: CliContext): void {
   program
     .command("init")
     .description(
-      "Initialize AGENTS.md and selected modules. --super writes the scope-root material face.",
+      "Initialize AGENTS.md and selected modules. --scope @external-target writes the scope-root material face (--super is a deprecated alias).",
     )
     .argument("[module...]", "Repeatable module: memory, skills, tasks, notes, projects, or routines")
     .option("--target-dir <directory>", "Explicit target scope (otherwise use --scope or scope discovery)")

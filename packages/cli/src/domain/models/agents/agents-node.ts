@@ -5,90 +5,185 @@ import { identifyNodeType, resolveEntryHref, isHarnessMaterial } from "../node/l
 import type { NodeReference } from "../../core/types.js";
 import { stripComposeBlock } from "../compose/compose-readme-node.js";
 import { MATERIAL_TYPES } from "../../config/material-types.js";
-import { CONSTRAINT_SEED_PREAMBLE, PREVIOUS_OFFICIAL_CONSTRAINT_LINES, constraintSeedMarker } from "../../config/constraint-seeds.js";
+import { CONSTRAINT_SEED_COMPOSE, CONSTRAINT_SEED_PREAMBLE, PREVIOUS_OFFICIAL_CONSTRAINT_LINES } from "../../config/constraint-seeds.js";
 import { CONSTRAINTS_END, CONSTRAINTS_START, INTERNAL_SECTIONS } from "../../config/sections.js";
 
-function seedBlockEnd(inner: string, from: number): number {
-  const next = inner.indexOf("<!-- edges-seed:", from);
-  return next < 0 ? inner.length : next;
+/** ADR 0062: the official fragment is one parent bullet with nested sub-items, found by official text. */
+const SUB_ITEM_PATTERN = new RegExp(
+  `^\\s+- (${[...MATERIAL_TYPES.map((type) => type.id), "compose"].join("|")})：(.*)$`,
+);
+const SEED_MARKER_PATTERN = /^[ \t]*<!-- edges-seed:([a-z]+) -->[ \t]*$/;
+const OFFICIAL_SUB_ITEM_TEXT = new Map<string, string>([
+  ...MATERIAL_TYPES.map((type) => [type.id, type.constraint] as const),
+  ["compose", CONSTRAINT_SEED_COMPOSE],
+]);
+/** Standalone lines that count as official content, current or from earlier revisions. */
+const OFFICIAL_LINE_TEXTS = new Set<string>([
+  CONSTRAINT_SEED_PREAMBLE,
+  CONSTRAINT_SEED_COMPOSE,
+  ...MATERIAL_TYPES.map((type) => type.constraint),
+  ...PREVIOUS_OFFICIAL_CONSTRAINT_LINES,
+]);
+const OFFICIAL_SUB_ITEM_TEXTS = new Set<string>(OFFICIAL_SUB_ITEM_TEXT.values());
+
+function isOfficialLine(line: string): boolean {
+  const text = line.trim().replace(/^[-*+]\s+/, "").trim();
+  if (OFFICIAL_LINE_TEXTS.has(text)) return true;
+  const subItem = /^[a-z]+：(.*)$/.exec(text);
+  return subItem !== null && OFFICIAL_SUB_ITEM_TEXTS.has(subItem[1] ?? "");
 }
 
-function replaceSeedBlock(inner: string, id: string, official: string): string {
-  const at = inner.indexOf(constraintSeedMarker(id));
-  const bodyStart = inner.indexOf("\n", at);
-  const end = seedBlockEnd(inner, bodyStart + 1);
-  return `${inner.slice(0, bodyStart + 1)}${official}\n${inner.slice(end)}`;
+/** User-rewritten official text: the parent bullet and sub-items, by module id. */
+type ConstraintBlock = {
+  parent: string | null;
+  edited: Map<string, string>;
+};
+
+type SectionParts = {
+  before: string[];
+  block: ConstraintBlock | null;
+  after: string[];
+};
+
+function adoptText(id: string, line: string): string {
+  let text = line.trim().replace(/^[-*+]\s+/, "").trim();
+  const prefix = `${id}：`;
+  if (text.startsWith(prefix)) text = text.slice(prefix.length).trim();
+  return text;
 }
 
-function insertSeedBlock(inner: string, id: string, official: string, afterId: string | null): string {
-  const piece = `${constraintSeedMarker(id)}\n${official}\n`;
-  if (afterId && inner.includes(constraintSeedMarker(afterId))) {
-    const markerAt = inner.indexOf(constraintSeedMarker(afterId));
-    const bodyStart = inner.indexOf("\n", markerAt);
-    const end = seedBlockEnd(inner, bodyStart + 1);
-    const prefix = inner[end - 1] === "\n" ? "" : "\n";
-    return inner.slice(0, end) + prefix + piece + inner.slice(end);
+/** Migrate the retired `<!-- edges-seed:id -->` segment format. */
+function parseSeedSections(lines: string[]): SectionParts {
+  const before: string[] = [];
+  const after: string[] = [];
+  const edited = new Map<string, string>();
+  let parent: string | null = null;
+  const segments: { id: string; lines: string[] }[] = [];
+  let segment: { id: string; lines: string[] } | undefined;
+  for (const line of lines) {
+    const marker = SEED_MARKER_PATTERN.exec(line);
+    if (marker) {
+      segment = { id: marker[1] ?? "", lines: [] };
+      segments.push(segment);
+    } else if (segment) segment.lines.push(line);
+    else before.push(line);
   }
-  const heading = inner.indexOf(`## ${INTERNAL_SECTIONS.constraints.heading}`);
-  if (heading >= 0) {
-    const lineEnd = inner.indexOf("\n", heading);
-    const at = lineEnd < 0 ? inner.length : lineEnd + 1;
-    const prefix = at > 0 && inner[at - 1] === "\n" ? "" : "\n";
-    return inner.slice(0, at) + prefix + piece + inner.slice(at);
+  for (const current of segments) {
+    if (current.id !== "preamble" && !OFFICIAL_SUB_ITEM_TEXT.has(current.id)) {
+      after.push(...current.lines);
+      continue;
+    }
+    const leftover: string[] = [];
+    let official = false;
+    for (const line of current.lines) {
+      if (isOfficialLine(line)) official = true;
+      else leftover.push(line);
+    }
+    if (official) {
+      after.push(...leftover);
+      continue;
+    }
+    while (leftover.length && leftover[0].trim() === "") leftover.shift();
+    const [first, ...rest] = leftover;
+    if (first !== undefined && first.trim() !== "") {
+      if (current.id === "preamble") parent = adoptText(current.id, first);
+      else edited.set(current.id, adoptText(current.id, first));
+    }
+    after.push(...rest);
   }
-  return piece + inner;
+  return { before, block: { parent, edited }, after };
 }
 
-function ensureSeedBlock(inner: string, id: string, official: string, afterId: string | null): string {
-  const at = inner.indexOf(constraintSeedMarker(id));
-  if (at < 0) return insertSeedBlock(inner, id, official, afterId);
-  const bodyStart = inner.indexOf("\n", at);
-  const end = seedBlockEnd(inner, bodyStart + 1);
-  const raw = inner.slice(bodyStart + 1, end);
-  if (raw.trim() !== official || raw === `${official}\n`) return inner;
-  return replaceSeedBlock(inner, id, official);
+/** Find the official nested list: the official parent text, or a bullet followed by `  - <id>：` lines. */
+function parseNestedSection(lines: string[]): SectionParts {
+  for (let index = 0; index < lines.length; index++) {
+    const bullet = /^- (.*)$/.exec(lines[index] ?? "");
+    if (!bullet) continue;
+    const subItems: { id: string; text: string }[] = [];
+    let end = index + 1;
+    while (end < lines.length) {
+      const sub = SUB_ITEM_PATTERN.exec(lines[end] ?? "");
+      if (!sub) break;
+      subItems.push({ id: sub[1] ?? "", text: (sub[2] ?? "").trim() });
+      end++;
+    }
+    const official = isOfficialLine(lines[index] ?? "");
+    if (!official && subItems.length === 0) continue;
+    const edited = new Map<string, string>();
+    for (const sub of subItems) {
+      if (sub.text !== OFFICIAL_SUB_ITEM_TEXT.get(sub.id)) edited.set(sub.id, sub.text);
+    }
+    const parent = official ? null : (bullet[1] ?? "").trim();
+    return { before: lines.slice(0, index), block: { parent, edited }, after: lines.slice(end) };
+  }
+  return { before: [], block: null, after: lines };
 }
 
-function normalizeSeedBlock(inner: string, id: string, official: string): string {
-  const at = inner.indexOf(constraintSeedMarker(id));
-  if (at < 0) return inner;
-  const bodyStart = inner.indexOf("\n", at);
-  const end = seedBlockEnd(inner, bodyStart + 1);
-  const raw = inner.slice(bodyStart + 1, end);
-  if (raw.trim() !== official || raw === `${official}\n`) return inner;
-  return replaceSeedBlock(inner, id, official);
+function splitAtHeading(lines: string[]): { before: string[]; after: string[] } {
+  const heading = lines.findIndex(
+    (line) => line.trim() === `## ${INTERNAL_SECTIONS.constraints.heading}`,
+  );
+  if (heading < 0) return { before: [], after: lines };
+  let split = heading + 1;
+  while (split < lines.length && lines[split].trim() === "") split++;
+  const before = lines.slice(0, split);
+  const after = lines.slice(split);
+  // Keep at most one blank line between the heading and the inserted list.
+  while (after.length === 0 && before.length > heading + 2 && before[before.length - 1] === "")
+    before.pop();
+  return { before, after };
 }
 
-function stripPreviousOfficialConstraintLines(inner: string): string {
-  return inner.split("\n").filter((line) => {
-    const text = line.trim().replace(/^- /, "").trim();
-    return !(PREVIOUS_OFFICIAL_CONSTRAINT_LINES as readonly string[]).includes(text);
-  }).join("\n");
+function renderConstraintBlock(
+  block: ConstraintBlock,
+  selected: ReadonlySet<string>,
+  withCompose: boolean,
+): string[] {
+  const lines = [`- ${block.parent ?? CONSTRAINT_SEED_PREAMBLE}`];
+  for (const type of MATERIAL_TYPES) {
+    const edited = block.edited.get(type.id);
+    if (selected.has(type.id)) lines.push(`  - ${type.id}：${edited ?? type.constraint}`);
+    else if (edited !== undefined) lines.push(`  - ${type.id}：${edited}`);
+  }
+  const compose = block.edited.get("compose");
+  if (withCompose) lines.push(`  - compose：${compose ?? CONSTRAINT_SEED_COMPOSE}`);
+  else if (compose !== undefined) lines.push(`  - compose：${compose}`);
+  return lines;
 }
 
-function refreshConstraintSection(document: string, initializedTypes: readonly string[]): string {
+function refreshConstraintSection(
+  document: string,
+  initializedTypes: readonly string[],
+  withCompose: boolean,
+): string {
   const start = document.indexOf(CONSTRAINTS_START);
   const end = document.indexOf(CONSTRAINTS_END);
   if (start < 0 || end < start) return document;
-  const selected = new Set(initializedTypes);
-  let inner = stripPreviousOfficialConstraintLines(document.slice(start + CONSTRAINTS_START.length, end));
-  inner = ensureSeedBlock(inner, "preamble", CONSTRAINT_SEED_PREAMBLE, null);
-  let previous = "preamble";
-  for (const type of MATERIAL_TYPES) {
-    const id = type.id;
-    if (!selected.has(id)) {
-      if (inner.includes(constraintSeedMarker(id))) previous = id;
-      continue;
-    }
-    inner = ensureSeedBlock(inner, id, type.constraint, previous);
-    previous = id;
+  const inner = document.slice(start + CONSTRAINTS_START.length, end);
+  const lines = inner.split("\n");
+  const parts = lines.some((line) => SEED_MARKER_PATTERN.test(line))
+    ? parseSeedSections(lines)
+    : parseNestedSection(lines);
+  let { before, after } = parts;
+  if (parts.block === null) {
+    const split = splitAtHeading(after);
+    before = [...before, ...split.before];
+    after = split.after;
   }
-  inner = normalizeSeedBlock(inner, "preamble", CONSTRAINT_SEED_PREAMBLE);
-  for (const type of MATERIAL_TYPES) {
-    if (inner.includes(constraintSeedMarker(type.id)))
-      inner = normalizeSeedBlock(inner, type.id, type.constraint);
-  }
-  return document.slice(0, start + CONSTRAINTS_START.length) + inner + document.slice(end);
+  before = before.filter((line) => !isOfficialLine(line));
+  after = after.filter((line) => !isOfficialLine(line));
+  const block = parts.block ?? { parent: null, edited: new Map<string, string>() };
+  const combined = [
+    ...before,
+    ...renderConstraintBlock(block, new Set(initializedTypes), withCompose),
+    ...after,
+  ];
+  if (inner.endsWith("\n") && combined[combined.length - 1] !== "") combined.push("");
+  return (
+    document.slice(0, start + CONSTRAINTS_START.length) +
+    combined.join("\n") +
+    document.slice(end)
+  );
 }
 
 export interface AgentsCreateInput extends InternalCreateInput {
@@ -123,10 +218,10 @@ export class AgentsNode extends InternalNode<AgentsCreateInput, AgentsUpdateInpu
     return [...this.#constraints];
   }
 
-  /** Refresh official seed blocks for initialized scope material types. */
-  refreshConstraintSeeds(initializedTypes: readonly string[]): boolean {
+  /** Refresh the official nested constraint list for initialized scope material types. */
+  refreshConstraintSeeds(initializedTypes: readonly string[], withCompose = false): boolean {
     const previous = this.body;
-    const next = refreshConstraintSection(previous, initializedTypes);
+    const next = refreshConstraintSection(previous, initializedTypes, withCompose);
     if (next === previous) return false;
     this.body = next;
     return true;

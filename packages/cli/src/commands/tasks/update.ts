@@ -15,7 +15,7 @@ FLAGS
   --assignee <text>
   --name <name>            frontmatter name
   --priority <priority>    edges-task-priority: urgent | high | medium | low | none
-  --to-project <path>     move to a Project on the same face (scope/.edges/projects, or scope/projects with --super)
+  --to-project <path>     move to a Project on the same face (scope/.edges/projects, or scope/projects with @external-target)
   --to-default            move to the scope tasks board
   --json  Write JSON to stdout (always on)
 

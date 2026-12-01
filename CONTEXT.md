@@ -9,19 +9,19 @@ Edges 采用通用的递归记忆与改进模型，当前以个人递归自我�
 _避免使用_：把内容叶子当成系统入口、未经用户 init 就自动给所有目录铺 AGENTS.md、从真 AGENTS 遍历时自动并进 README 组成边、在 edges 作用域的 AGENTS 本层逐条列出各 `.edges/` 材料、把无 edges 标记的普通 AGENTS.md 当成 edges 作用域
 
 **虚拟超节点（SuperAgentsNode）**：
-相对当前 `--scope` 的运行时系统入口，不落盘。实现类 **`SuperAgentsNode`，继承 `AgentsNode`**。仅当显式 **`--super`** 时启用。典型叙事：把整个仓库视为上一级主体（如个人）的系统二，向上为该系统构建虚拟根。traverse 时**当作普通 AgentsNode**（只走 `children`，无跨系统特判）。当前 scope 就是其材料根：按 `packages/cli/src/domain/config/edges-materials.json` 挂已有的直属材料（`scope`+path；可空），与 `create --super` 的落点一致。根 `README.md` 是配置材料之一，没有优先级；不因 `<scope>/.edges/README.md` 存在而切换材料根。材料仍按自身 entries 展开。见 ADR 0046（修订 ADR 0035 的 super 条款）。缺 AGENTS 且未开 `--super` 不得自动合成。
-_避免使用_：虚拟系统入口、虚拟根、virtual-root、VirtualSuperNode、缺 AGENTS 就静默加上超节点、把超节点落盘、用真 AGENTS 遍历并边代替 `--super`、让一次 traverse 跨系统拼森林、Super 自动挂其它系统 AGENTS、按 `.edges/README.md` 是否存在切换 super 材料根
+相对当前 `--scope` 的运行时系统入口，不落盘。实现类 **`SuperAgentsNode`，继承 `AgentsNode`**。典型叙事：把整个仓库视为上一级主体（如个人）的系统二，向上为该系统构建虚拟根。traverse 时**当作普通 AgentsNode**（只走 `children`，无跨系统特判）。当前 scope 就是其材料根：按 `packages/cli/src/domain/config/edges-materials.json` 挂已有的直属材料（`scope`+path；可空），与 `@external-target` 下 create 的落点一致。根 `README.md` 是配置材料之一，没有优先级；不因 `<scope>/.edges/README.md` 存在而切换材料根。材料仍按自身 entries 展开。见 ADR 0046（修订 ADR 0035 的 super 条款）。缺 AGENTS 且未显式选择这类目标时，仍不得自动合成。启用方式的接口自 ADR 0064 起改为 `--scope @external-target`（或 `--scope <路径>/@external-target`），表示「目标在仓库之外、整仓即其 harness」的这类目标；这种目标下的材料面就是该 harness 仓库的根（对应旧的 `--scope <仓路径> --super`）。`--super` 自此只是暂时同义并标明废弃，不再是第二旋钮；CLI 与 skill 已按 ADR 0064 改写，解析集中在 `packages/cli/src/services/scope.ts`，CLI 入口把它归一成 `{ scopeDir, super }` 后复用既有 SuperAgentsNode 实现。
+_避免使用_：虚拟系统入口、虚拟根、virtual-root、VirtualSuperNode、缺 AGENTS 就静默加上超节点、把超节点落盘、用真 AGENTS 遍历并边代替 `--super`、让一次 traverse 跨系统拼森林、Super 自动挂其它系统 AGENTS、按 `.edges/README.md` 是否存在切换 super 材料根、把「必须写 `--super`」当成现行正统接口
 
 **查询范围（Material Reach）**：
-各目录模块共用同一选择：默认沿 scope 的真实 `AGENTS.md` 组成读取；`--super` 换成直属材料的虚拟超节点；`--all` 只读，扫描当前 scope 下的独立系统并拼成森林，和 `--super` 同用时再加入该 scope 的虚拟超节点。指定 `--project` 后从 P 的 `INDEX.md` 组成读取，优先于 `--super`；再加 `--all` 只在 P 子树内追加独立系统，不扩大到原 scope 或 Git 根。系统森林在 traverse 之外由 `SystemForestService` / `edges forest list` 拼装为 `BaseNode[][]`（`independent` 早停；`innermost` 只留内层）。
-_避免使用_：各模块另补一套 super / all 查询、给每个独立系统自动加 Super、把 all 当作未登记叶子的文件扫描、用查询范围改变材料所有权
+各目录模块共用同一选择：默认沿 scope 的真实 `AGENTS.md` 组成读取；从 ADR 0064 起，当 `--scope` 为 `@external-target`（或 `<路径>/@external-target`）时，改为沿该 harness 仓库根上的直属材料读取（即旧的 `--super` 材料面，对应虚拟超节点）。`--all` 只读，扫描当前 scope 下的独立系统并拼成森林，与这类外部目标同用时再加入该 scope 的虚拟超节点；`--all` 的既有含义不变。指定 `--project` 后从 P 的 `INDEX.md` 组成读取，优先于材料面切换；再加 `--all` 只在 P 子树内追加独立系统，不扩大到原 scope 或 Git 根。系统森林在 traverse 之外由 `SystemForestService` / `edges forest list` 拼装为 `BaseNode[][]`（`independent` 早停；`innermost` 只留内层）。ADR 0064 已实现：CLI 上以 `--scope @external-target`（或 `<路径>/@external-target`）启用上述材料面，`--super` 是标明废弃的暂时同义别名；`--project` 的既有含义也不变。见 ADR 0046、ADR 0064。
+_避免使用_：各模块另补一套 super / all 查询、给每个独立系统自动加 Super、把 all 当作未登记叶子的文件扫描、用查询范围改变材料所有权、把 `--all` 当成写入范围
 
 **文档节点（Document Node）**：
-模型中的 Markdown 单位：系统入口，组织清单，或内容叶子（Task / Note / Memory / Skill 等）。从作用域根（CLI scope 对应的真系统入口，或显式 `--super` 的虚拟超节点）起经登记可达才算节点。
+模型中的 Markdown 单位：系统入口，组织清单，或内容叶子（Task / Note / Memory / Skill 等）。从作用域根（CLI scope 对应的真系统入口，或 `@external-target` 的虚拟超节点）起经登记可达才算节点。
 _避免使用_：仅指文件夹、磁盘上未登记的 md
 
 **组织清单（README.md）**：
-用 `README.md` 承载组成登记的文档节点：本层内容挂系统一孩子（如 `tasks/`、Task、类型条目）；下层内容只挂其它 `README.md`（与 AGENTS 下层只挂 AGENTS 同理）。标记为 `edges-entries-local` / `edges-entries-descendants`，标题为「本层内容 / 下层内容」。给人看的说明与 entries 可同文件；工具只改标记区块。在「真系统」视角下这些是系统一材料；经 `SuperAgentsNode` 遍历时，同一批材料被当作**虚拟系统的系统二**展开。edges 作用域的 **`.edges/README.md`** 是该层的**材料索引**（标准组织清单，无 YAML frontmatter）：本层各 harness 材料挂在它的 entries 下，由上层 `AGENTS.md` 本层以单条组成指向它。Note 与 Project 的组织清单默认是 `<scope>/.edges/notes/README.md`、`<scope>/.edges/projects/README.md`；显式 `--super` 时是 `<scope>/notes/README.md`、`<scope>/projects/README.md`。它们与 tasks、skills、routines 共用材料根规则：默认 `<scope>/.edges`，`--super` 为 `<scope>`，由统一路径辅助函数定位，目录尚不存在也不回退。创建叶子时清单不在就创建；已有散文且没有 entries 标记时只补标记，不改写原文。Note、Project，以及 Task，不登记到任何 `AGENTS.md`。Task 直接登记在所属材料根的 `tasks/README.md`。指定 `--project` 后，材料根是 Project 目录 P：`P/notes`、`P/tasks`、`P/projects`；P 的 `INDEX.md` 使用同一种 entries 机制登记这些模块。`.edges/notes/README.md` 与 `.edges/projects/README.md` 本身就是接收叶子的组织清单，init 不再另建根目录清单与占位条目。旧根目录内容不自动迁移，须显式用 `--super` 继续操作。见 ADR 0035、ADR 0046（2026-11-02 修订）。
+用 `README.md` 承载组成登记的文档节点：本层内容挂系统一孩子（如 `tasks/`、Task、类型条目）；下层内容只挂其它 `README.md`（与 AGENTS 下层只挂 AGENTS 同理）。标记为 `edges-entries-local` / `edges-entries-descendants`，标题为「本层内容 / 下层内容」。给人看的说明与 entries 可同文件；工具只改标记区块。在「真系统」视角下这些是系统一材料；经 `SuperAgentsNode` 遍历时，同一批材料被当作**虚拟系统的系统二**展开。edges 作用域的 **`.edges/README.md`** 是该层的**材料索引**（标准组织清单，无 YAML frontmatter）：本层各 harness 材料挂在它的 entries 下，由上层 `AGENTS.md` 本层以单条组成指向它。Note 与 Project 的组织清单默认是 `<scope>/.edges/notes/README.md`、`<scope>/.edges/projects/README.md`；显式 `@external-target` 时是 `<scope>/notes/README.md`、`<scope>/projects/README.md`。它们与 tasks、skills、routines 共用材料根规则：默认 `<scope>/.edges`，`@external-target` 为 `<scope>`，由统一路径辅助函数定位，目录尚不存在也不回退。创建叶子时清单不在就创建；已有散文且没有 entries 标记时只补标记，不改写原文。Note、Project，以及 Task，不登记到任何 `AGENTS.md`。Task 直接登记在所属材料根的 `tasks/README.md`。指定 `--project` 后，材料根是 Project 目录 P：`P/notes`、`P/tasks`、`P/projects`；P 的 `INDEX.md` 使用同一种 entries 机制登记这些模块。`.edges/notes/README.md` 与 `.edges/projects/README.md` 本身就是接收叶子的组织清单，init 不再另建根目录清单与占位条目。旧根目录内容不自动迁移，须显式用 `@external-target` 继续操作。见 ADR 0035、ADR 0046（2026-11-02 修订）。
 _避免使用_：把叶子正文写成 README、把 README 当成真系统入口、无 entries 的普通包说明自动当节点、把 README 组成写成 edges-*、下层内容挂成 INDEX/SKILL、在 AGENTS 与 `.edges/README.md` 双写同一份材料索引、把 Note/Project/Task 叶子登记进 AGENTS.md、缺组织清单时回落到 AGENTS.md
 
 **内容叶子入口（INDEX.md）**：
@@ -44,9 +44,21 @@ _避免使用_：组成子节点、固定深度截断、把 harness 与「遍历
 「harness 任何目录」的模型及其可安装能力：任何目录（包括大脑这个虚拟目录）都能配一套 harness，经验按谁 × 在哪沉淀；名字来自 Edge。本仓是作者大脑的 harness 仓库，即个人实例。进入 Edges 自身的维护作用域时，Edges 又作为被维护的系统一；模型中的根主体不限于个人。
 _避免使用_：Agent 工具箱、skill 合集、用「Edges」指本仓这个个人实例（说「本仓」或「作者的大脑仓库」）、与 `edges/` 目录或单条 Edge 混用
 
+**Harness目标**：
+要被添加 harness 能力的对象。由 `--scope` 指定：`--scope` 是指定它的参数，不是目标本身。对象要么是仓库内的某个目录（目标是该目录，材料在 `<目录>/.edges`），要么在仓库之外——此时 `--scope` 取保留值 `@external-target`，整个仓库是围绕该目标的 harness，具体目标由仓库 README 说明。见 ADR 0064。
+_避免使用_：把 Harness目标等同于 `--scope` 这个参数本身、把 `--scope` 的取值说成「大脑」、把承载 harness 的仓库当成被 harness 的对象、用 `--super` 作为第二旋钮去切换目标
+
+**scope**：
+CLI 的 `--scope`（或已设置的 `EDGES_SCOPE`）用来指定当前的 Harness目标。从 ADR 0064 起，接口只保留这一个旋钮来选定要 harness 的对象，不再另加 `--super`（`--super` 仅作暂时同义并标明废弃）。取值见「Harness目标」与「`@external-target`」。不要与「根作用域（Root Scope）」混成同一个词：根作用域仍是建模上的最外层范围，scope 在这里特指指定 Harness目标的 CLI 参数。
+_避免使用_：把 scope 当成第二套分类旗标、靠改 scope 去模拟 `.edges` 或某个 Project 的归属、把 scope 等同于根作用域或大脑
+
+**`@external-target`**：
+`--scope` 的保留值，表示 Harness目标在仓库之外，整个仓库是围绕该目标的 harness，具体目标由 README 说明。即使已经在这类仓库里，每次也必须显式写出 `--scope @external-target`，不能靠仓内标记默认。从别处操作时写 `--scope <路径>/@external-target`（或等价的两段组合），`<路径>` 指向该 harness 仓库。官方初始化是 `edges init --scope @external-target`。见 ADR 0064。
+_避免使用_：靠默认省略保留值、只写仓路径就当作外部目标、把 `@external-target` 当成目录名或可枚举目标登记、把它等同于大脑这个具体主体
+
 **组合（Compose）**：
-把别的 harness 仓库（大脑、团队库、规范库、组件库等）叠加进当前工作空间的统一说法，对应 Devin Agent Memory 文章里的 composable。工作空间 = 自身就地 init 的 harness + 若干被组合的 harness 仓库；被组合的仓库各自保持独立的归属、权限和历史。被组合的仓库默认作为 git submodule 装在当前仓库的 `.edges/compose/<name>`。入口是真实文件 `.edges/compose/README.md`（`ComposeReadmeNode extends ReadmeNode`），由 `.edges/README.md` 链进来，不再用虚拟节点，也不再把 Compose 区块写在 `AGENTS.md`（见 ADR 0042、ADR 0043）。子节点 id 是被组合仓库的 `README.md`。默认 traverse 和系统根扫描都会进入 scope 自己的 `.edges/compose/`，并且只到被组合 README 这一层，不展开该仓库自己的 Compose。被组合的仓库可以直接写，提交和推送用原生 git（ADR 0045）。根级 `--exclude compose` 同时跳过扫描和遍历。edges 只管 git 仓库和本地目录树，不管远程入口和大规模检索。组合是 harness 的依赖声明，不是记忆库：`.edges/` 好比项目自己的源码，Compose block 里的本地入口好比依赖声明，Agent 开场读 `AGENTS.md`，经 `.edges/README.md` 走到 `compose/README.md`，顺着其中的路径加载（不另做 `edges context` 命令，暂缓，见 ADR 0034）。它和 docker compose 一样用登记声明由哪些东西组合而成，但组合的是可复用的经验与约束，不是运行中的服务。见 ADR 0034。
-_避免使用_：外部记忆、挂载、mount、把 edges 当成要接进工作空间的独立记忆库、用组合代替项目知识的就地 init、把 git submodule 当成另一套概念（它只是 Compose 的底层实现）、递归展开被组合仓库的 Compose 条目、另造 `compose.json` / `compose.yaml`、远程入口、远程 MCP 组合、服务端 clone、「一个模型两种部署」、把现有组成登记列表原样复用当外部记忆仓库登记、把 Compose block 当成层模型外的旁路
+把别的 harness 仓库（大脑、团队库、规范库、组件库等）叠加进当前工作空间的统一说法，对应 Devin Agent Memory 文章里的 composable。工作空间 = 自身就地 init 的 harness + 若干被组合的 harness 仓库；被组合的仓库各自保持独立的归属、权限和历史。被组合的仓库默认作为 git submodule 装在当前仓库的 `.edges/compose/<name>`。入口是真实文件 `.edges/compose/README.md`（`ComposeReadmeNode extends ReadmeNode`），由 `.edges/README.md` 链进来，不再用虚拟节点，也不再把 Compose 区块写在 `AGENTS.md`（见 ADR 0042、ADR 0043）。子节点 id 是被组合仓库的 `README.md`。默认 traverse 和系统根扫描都会进入 scope 自己的 `.edges/compose/`，并且只到被组合 README 这一层，不展开该仓库自己的 Compose。从 ADR 0064 起，在当前 scope 下，被组合进来的仓库只查不写——查询可把它们当作参考自然检索，写入只进入当前 Harness目标自己的 harness；要往被组合的仓库里写，必须先把 `--scope` 显式改到那个对象，再走普通写入。这并不把被组合仓库锁成只读（ADR 0045 仍成立：对象本身可写，提交和推送用原生 git），只是现阶段不做「站在组合方 scope 上经由 compose 写入」。像 Edges Workspace 这类自身即 harness 仓库、同时又组合了其他 harness 仓库的情况：对 Workspace 自己用 `--scope @external-target`（或从别处用 `--scope <Workspace路径>/@external-target`）可以正常写入 Workspace 自己的材料，被组合的那些仓在这个 scope 下仍只查不写。根级 `--exclude compose` 同时跳过扫描和遍历。edges 只管 git 仓库和本地目录树，不管远程入口和大规模检索。组合是 harness 的依赖声明，不是记忆库：`.edges/` 好比项目自己的源码，Compose block 里的本地入口好比依赖声明，Agent 开场读 `AGENTS.md`，经 `.edges/README.md` 走到 `compose/README.md`，顺着其中的路径加载（不另做 `edges context` 命令，暂缓，见 ADR 0034）。它和 docker compose 一样用登记声明由哪些东西组合而成，但组合的是可复用的经验与约束，不是运行中的服务。见 ADR 0034、ADR 0045、ADR 0064。
+_避免使用_：外部记忆、挂载、mount、把 edges 当成要接进工作空间的独立记忆库、用组合代替项目知识的就地 init、把 git submodule 当成另一套概念（它只是 Compose 的底层实现）、递归展开被组合仓库的 Compose 条目、另造 `compose.json` / `compose.yaml`、远程入口、远程 MCP 组合、服务端 clone、「一个模型两种部署」、把现有组成登记列表原样复用当外部记忆仓库登记、把 Compose block 当成层模型外的旁路、站在组合方 scope 上经由 compose 写入、把被组合仓重新锁成只读、把「可写」理解成不改 scope 也能写入被组合仓
 
 **客户端工作区（Client Workspace）**：
 Agent 客户端打开或绑定的那个目录（例如 Codex 的 primary 文件夹）。不是每个客户端都有：Grok Bot 不绑定客户端工作区，改由所有 Bot 共用的共享长期记忆记录大脑仓库身份与路径。个人大脑跨客户端复用时，客户端工作区根应是大脑仓库根（或该客户端约定的大脑入口）。
@@ -54,7 +66,7 @@ _避免使用_：工作空间（Compose 语境下另有定义：就地 harness +
 
 **外部记忆仓库登记**：
 在 `.edges/compose/README.md` 的 **Compose block**（`edges-compose`）里，登记被组合仓库的入口 README。href 相对于 `.edges/compose/`。只有本地入口，没有远程入口。`AGENTS.md` 只指向 `.edges/README.md`，材料索引再指向这份 README。日常命令是 `edges compose add`、`list`、`update`，读写这份文件，缺了就连同索引链接一起建出来。`edges compose doctor` 只做一次性迁移（默认预览，`--apply` 才把旧的 AGENTS 区块搬过来）。`add` 的 `--path` 可选，只收相对于 scope 目录的检出目录，缺省是 `.edges/compose/<name>`；区块里写下的是该检出的 `README.md`，不写绝对路径。底层是 git submodule：`add --remote` 跑 `git submodule add`，`update` 是 `git submodule update --init`（不带 `--recursive`），`update --remote` 跟到远端最新。推送在子模块里用原生 git；去掉条目手删 `compose/README.md` 里那一行（需要时 `git submodule deinit` / `git rm`），没有 unregister / push / sync 命令。旧的 `~/...` / 绝对路径条目仍可读，并提示迁移。默认会展开。`--exclude compose` 跳过。见 ADR 0034、ADR 0043。
-_避免使用_：组合清单、Compose List、`compose.json`、`compose.yaml`、`~/.edges/compose.json`、`.edges/compose.json`、挂载表、记忆源清单（`memory-sources`）、复用 `--super` 的 `edges-materials.json` 表示跨仓库入口、远程入口、MCP 目录根、MCP `remember` / 收件箱（`.edges/inbox/`）、由 edges 维护的远程大库索引（PageIndex 式）、另造与 Git 无关的独立 ACL、把 Compose block 当成不算本层的旁路
+_避免使用_：组合清单、Compose List、`compose.json`、`compose.yaml`、`~/.edges/compose.json`、`.edges/compose.json`、挂载表、记忆源清单（`memory-sources`）、复用虚拟超节点的 `edges-materials.json` 表示跨仓库入口、远程入口、MCP 目录根、MCP `remember` / 收件箱（`.edges/inbox/`）、由 edges 维护的远程大库索引（PageIndex 式）、另造与 Git 无关的独立 ACL、把 Compose block 当成不算本层的旁路
 
 **dream**：
 按主机调度的复盘机制，也就是 Edges 的受控自进化第一期。复盘由公开 skill `edges-dream` 执行：它可以单独加载跑一次，也可以由 dream 例程按时刻调用，例程调度不是唯一用法。`edges-dream` 调用 `edges-observe` 读取该例程选定的那一个后端上的运行痕迹，连同对话记录和新证据收成待判断的输入，在路径内部和已落盘候选之间去重，再对 skill、记忆或规则、例程定义提出 Harness 改进候选，开 PR，不自动合并，合并才算人采纳；笔记和任务仍走现有出口。一条 dream 例程只负责一台主机，按该例程设定的时刻每天跑一次（框架默认本地 04:00）。每一条例程由用户在 Session 与 Langfuse 两个后端中显式二选一，不设默认，也不在同一条例程上同时打开两条；需要两条都用时，再创建另一条例程。dream 例程由公开 skill `edges-create-dream-routine` 在当前仓库里添加，这个入口只创建 dream 例程，不是通用书写例程的入口。同一仓库可以有多条，分别对应不同主机和时刻。当天复盘正文和清单写在例程所在仓库的 `.edges/dream/<routine-name>/<YYYY-MM-DDTHH-mm-ss+HH-mm>/` 下，例如 `.edges/dream/daily-conversation-deposit/2026-12-01T05-00-00+08-00/`：第一层目录名等于该例程已有的 name 属性，第二层是该次运行开始时刻的文件名安全 ISO 8601 时间戳（主机本地时区带偏移，冒号改成连字符）。公开大脑现有 `retrospectives/daily` 第一期要搬进对应例程目录，已有按日文章没有精确开始时刻时，用当时日程 05:00（Asia/Shanghai）补成同样格式，例如 `2026-11-15T05-00-00+08-00`。现有公开大脑日复盘是其中一条，继续写笔记、任务和当日复盘，并改为调用 `edges-dream`。第一期不以「项目 harness 主分支有新提交」作为运行条件。从工作空间 `AGENTS.md`（Compose block）入口自下而上整理整棵组合树（合并与删除记忆、清理目录、刷新 name / description、经 PR 提升到大脑或团队库）仍是 dream 以后可以做的事，不在第一期；以后做时，入口仍是工作空间 `AGENTS.md`，「提升」与「整理目录」不拆成两套职责。见 ADR 0061、ADR 0034（Decision #7 已由 ADR 0061 修订）。
@@ -62,7 +74,7 @@ _避免使用_：以大脑或团队库为 dream 入口、直接指向大脑、�
 
 **根作用域（Root Scope）**：
 组织记忆与改进机制时选定的最外层范围，可面向个人、Agent、团队、公司或更大的系统；根代表所选主体或系统的作用域，其中的维护空间承载系统二。它相对于当前建模范围成立，可以独立存在，也可以纳入更大的作用域。以个人为主体时，根是大脑这个虚拟目录，位于此人自己的仓库之上；团队仓库的根沉淀的是团队在该目录下的经验。
-_避免使用_：固定等于个人或 Git 仓库、唯一绝对根、把所选主体直接等同于系统二、工作空间（若指作用域；「工作区」只指专项工作区）
+_避免使用_：固定等于个人或 Git 仓库、唯一绝对根、把所选主体直接等同于系统二、工作空间（若指作用域；「工作区」只指专项工作区）、把根作用域与 CLI scope / Harness目标混为一谈（scope 见 ADR 0064）
 
 **个人递归自我改进（Personal RSI，Edges 语境）**：
 以个人为主体，将学习、判断、行动及其记忆、方法、工具和 Agent 协作纳入同一改进循环，让提升后的能力继续用于改进自己及自我改进的方法。这是 Edges 当前个人实践的统一目标，知识闭环、认知复利与系统维护均服务于它；通用递归模型也允许面向其他主体。
@@ -213,28 +225,32 @@ _避免使用_：裸待办清单、Actions（若指本栏）
 _避免使用_：把任务写成记忆结论；把复盘笔记写成看板待办；交人审确认前就对任务看板写盘；正文栏名中英混写；动作可选却拿它顶替完成标准；背景只有出处标签、没有对话过程；背景或目标不足却硬编或不问；完成标准未定时硬编而不留给 grill
 
 **官方材料类型**：
-作用域内用于发现与沉淀的固定六类，官方呈现顺序为：记忆、笔记、技能、任务、例程、项目（见 ADR 0058）。类型集合由本定义闭集枚举，不随组成登记或自定义类型自动增加。某一个作用域实际拥有其中哪些类型，取决于该模块是否已经初始化；记忆这一类内部仍可有可扩展 Memory Type。
-_避免使用_：把 Compose 或 Artifacts 算进这六类、把自定义 Memory Type 当成第七类官方材料、用「登记即纳入」把未列类型扩进发现面、把未初始化的类型写进该作用域硬约束、把应用层默认全装理解成 CLI 单模块 init 也会写下六类脚手架
+作用域内用于发现与沉淀的固定六类，官方呈现顺序为：memory（记忆）、skills（技能）、notes（笔记）、tasks（任务）、routines（例程）、projects（项目）（见 ADR 0062）。类型集合由本定义闭集枚举，不随组成登记或自定义类型自动增加。某一个作用域实际拥有其中哪些类型，取决于该模块是否已经初始化；记忆这一类内部仍可有可扩展 Memory Type。硬约束子条目的模块名用这些英文术语，顺序与此相同。
+_避免使用_：把 Compose 或 Artifacts 算进这六类、把硬约束里的 compose 子条目当成第七类官方材料、把自定义 Memory Type 当成第七类官方材料、用「登记即纳入」把未列类型扩进发现面、把未初始化的类型写进该作用域硬约束、把应用层默认全装理解成 CLI 单模块 init 也会写下六类脚手架
 
 **材料发现**：
-在提问或动手前，按当前任务相关性检索已初始化的官方材料类型中的已有材料；发现不等于把六类全文读完，也不授予写入权限。检索时机写在系统入口 `AGENTS.md` 硬约束里，不以 skill 的 description 为唯一依据。硬约束只覆盖已初始化的模块。发现跟随既有查询范围，包括范围内已组合 harness 中已初始化的官方材料类型。按相关性检索、从该类型根目录到相关子目录逐层查、本轮查过且输入未变不重复、点名到 `edges <模块>`（例如 `edges tasks`），写在共用主旨里，只写一次。特殊点只写和主旨不同的检索条件，不逐字重复这些共性句。不只写 `edges`，也不写到具体子命令。不再用一条不分类型的统一时机句作为唯一种子。见 ADR 0059。
-_避免使用_：每次全量扫描、只用 Memory 代替全部材料、把查询范围旗标（`--super` / `--all`）叫做材料发现、只在 skill 说明里写检索时机、默认忽略查询旗标递归进所有被组合仓库、把发现限制为绝不进入被组合仓库、对未初始化类型施加发现义务、只写「见 edges 技能」却不点名发现与沉淀、只写 `edges` 而不点到模块、点名到具体子命令
+在提问或动手前，按当前任务相关性检索已初始化的官方材料类型中的已有材料；发现不等于把六类全文读完，也不授予写入权限。硬约束总约束写「用户提问时、agent 动手前，先根据 `edges` skill 查询相关材料和约束，再进行回复和行动」；怎么查交给 `edges` skill，不以 skill 的 description 为唯一依据。硬约束只覆盖已初始化的模块。发现跟随既有查询范围，包括范围内已组合 harness 中已初始化的官方材料类型。子条目只描述该模块装什么内容，不写检索触发条件。见 ADR 0062、ADR 0064。
+_避免使用_：每次全量扫描、只用 Memory 代替全部材料、把查询范围旗标（`--scope` / `--all`）叫做材料发现、默认忽略查询旗标递归进所有被组合仓库、把发现限制为绝不进入被组合仓库、对未初始化类型施加发现义务、把逐层查或 `edges <模块>` 写回硬约束总约束、在子条目里写检索触发条件、点名到具体子命令、把发现到被组合仓库理解成可在当前 scope 下写入
 
 **沉淀**：
-把可复用结论按性质写入对应的官方材料类型，并遵守该类型既有的创建与审批规则。识别候选不是自动落盘授权。沉淀时机写在系统入口 `AGENTS.md` 硬约束里，不以 skill 的 description 为唯一依据。硬约束与沉淀义务只覆盖已初始化的官方材料类型。沉淀遵守该类型既有创建与审批规则、识别出候选不等于获准落盘，写在共用主旨里，不在每类特殊点重复，也不复述各类审批闸门。特殊点只写该类型何时沉淀。笔记、项目、例程识别出候选时可提议一次，用户同意后才写；同一候选在当前任务中最多提议一次，已回绝则不再提。managed 技能先提议，用户同意后才写。见 ADR 0059。
-_避免使用_：把所有类型都套进 remember、因技能入口合并而扩大发布或发送授权、只在 skill 说明里写沉淀时机、对未初始化类型施加沉淀义务、在硬约束里复述各类型创建与审批细则、笔记项目例程只在用户要求时才写而不提议、managed 技能未经同意就写入
+把可复用结论按性质写入对应的官方材料类型，并遵守该类型既有的创建与审批规则。识别候选不是自动落盘授权。系统入口 `AGENTS.md` 硬约束总约束只写「同时，注意随时沉淀新的内容」；子条目不写各类沉淀规则或例外。更细的何时写、由谁发起，不写在官方硬约束片段里。见 ADR 0062。
+_避免使用_：把所有类型都套进 remember、因技能入口合并而扩大发布或发送授权、把已取消的默认落盘规则或按类型时机句写回官方硬约束片段、在硬约束子条目里写沉淀规则或例外、在硬约束里复述各类型创建与审批细则
 
 **框架随包技能**：
-随 `@viruspc/edges` 分发、供 Agent 安装的公开技能。受控自进化第一期起为五个入口：`edges`（日常使用，含发现与沉淀）与 `edges-onboarding`（接入、重装与迁移）仍是基础能力；另外公开一套附加技能包：`edges-observe`（观察层，接通或修复运行追踪并按时间窗拉取，接替 `edges-langfuse-agent-tracing`，自下一个框架版本起硬切断、不留别名）、`edges-dream`（复盘，出改进候选），以及只创建 dream 例程的 `edges-create-dream-routine`。0.7.0 及更早版本是三个入口（含 `edges-langfuse-agent-tracing`）。用户或项目自建的业务技能不是框架随包技能。见 ADR 0061、ADR 0054。
+随 `@viruspc/edges` 分发、供 Agent 安装的公开技能。受控自进化第一期起为五个入口：`edges`（日常使用，含发现与沉淀）与 `edges-onboarding`（接入、重装与迁移）仍是基础能力；另外公开一套附加技能包：`edges-observe`（观察层，接通或修复运行追踪并按时间窗拉取，接替 `edges-langfuse-agent-tracing`，自下一个框架版本起硬切断、不留别名）、`edges-dream`（复盘，出改进候选），以及只创建 dream 例程的 `edges-create-dream-routine`。0.7.0 及更早版本是三个入口（含 `edges-langfuse-agent-tracing`）。用户或项目自建的业务技能不是框架随包技能。日常入口 `edges` 的官方文案与正文结构见「edges 总入口 skill」。见 ADR 0061、ADR 0054、ADR 0063。
 _避免使用_：把业务技能算进随包入口、用旧的独立 ask / remember / create-notes 等名称指现行公开入口、为旧技能名保留别名或软链（硬切断，见 ADR 0055）、把观察复盘和创建例程融成一个 skill、把这三个附加 skill 并进 `edges` 的 references、为 `edges-langfuse-agent-tracing` 在下次发版后保留别名、用 edges-routine、edges-dream-routine 或 edges-create-routine 指创建 dream 例程的公开入口
+
+**edges 总入口 skill**：
+随包日常入口 `edges`。description 写清 Edges 是什么、含哪几类内容、何时加载；正文只按模块类型、模块通用操作、模块特定操作、不要用本 skill 的时候这一顺序组织。模块通用操作里用「关键参数」小节先详写 `--scope`（含 `@external-target` 与 `<路径>/@external-target`），再把 `--super` 标为废弃别名并写清三条对应关系，然后分别写清 `--project`、`--all`。它的 description 定稿与硬约束官方片段的总约束是两份不同的官方文案，不可互相改写。接口正统已由 ADR 0064 改为 `--scope @external-target` 指定 Harness目标，skill 0.6.2 已按此改写（四节结构与 description 定稿不变），CLI 帮助与 skill 里都标明 `--super` 是废弃别名。见 ADR 0063、ADR 0062、ADR 0064。
+_避免使用_：把 skill description 和硬约束总约束当成同一段原文互相替换、把关键参数写成一句带过、用「先选模块」表或追加章节代替这四节、把 onboarding / observe / dream 写进 description 当加载条件、把整理对话或开卡列入「不要用本 skill」、把 ADR 0064 的新接口当成 skill 已改写
 
 **分层初始化**：
 应用层（onboarding / 无参 `edges init`）默认装齐六类官方材料；CLI 底层按模块分开，`edges init` 只编排各模块，`edges <module> init` 只初始化该模块，并只在此时补该模块在 `AGENTS.md` 里的登记。硬约束只覆盖已初始化的模块。无参 `edges init` 在已初始化的仓库上，会补装新进入默认集且尚未安装的模块。硬约束正文按官方片段规则处理，不因补装而整块覆盖。见 ADR 0055、ADR 0056。
 _避免使用_：把默认全装做成 CLI 单次模块 init 也写下六类脚手架、未装模块却写入硬约束、把应用层约定与 CLI 模块边界混成一层、把应用层默认集理解成只对全新 init 生效、把补装默认模块理解成可以整块覆盖已改过的硬约束
 
 **硬约束官方片段**：
-系统入口 `AGENTS.md` 同一个 `edges-constraints` 区块内的受管正文：一段所有类型共用的主旨，加上各已初始化类型的一条特殊点。主旨只写一次；特殊点只写和主旨不同的地方。第一次初始化任一官方材料类型时写入主旨，之后再装别的类型不改它；每初始化一个类型，补上该类型的特殊点。特殊点顺序为记忆、笔记、技能、任务、例程、项目。逐层查、走 `edges <模块>`、按相关性检索、本轮查过且输入未变不重复、沉淀守既有创建与审批规则、识别出候选不等于获准落盘，只放在主旨里。只补缺失的，或仍与官方原文一致的；用户改过的句子和区块外文字不覆盖。入口不点审批闸门。笔记、项目、例程可提议一次；managed 技能先提议，用户同意后才写。见 ADR 0059。
-_避免使用_：用一条不分类型的统一时机句当作唯一种子、每类各写一段完整片段并逐字重复共性句、把「逐层查」只写成记忆的特殊点、整块覆盖已改过的硬约束、把用户写的条目当成可刷新片段、为每个模块拆独立硬约束区块、把未初始化的类型写入本层硬约束、在入口片段里点出各类审批闸门、只写 `edges` 而不点到模块、点名到具体子命令、笔记项目例程只在用户要求时才写而不提议、managed 技能未经同意就写入
+系统入口 `AGENTS.md` 同一个 `edges-constraints` 区块内的受管正文：一条总约束 bullet，加上各已初始化模块的 sub-bullet。模块名用英文标准术语，说明用中文。正文不夹定位注释。总约束说明 Edges 能为仓库里的任意目录添加 harness 能力，并写「用户提问时、agent 动手前，先根据 `edges` skill 查询相关材料和约束，再进行回复和行动」，以及「同时，注意随时沉淀新的内容」。子条目只描述各模块装什么内容，顺序为 memory、skills、notes、tasks、routines、projects。本层已组合其他仓库时，再加一条 compose 子条目；未组合则不写。第一次初始化任一官方材料类型时写入总约束，之后再装别的类型不改它；每初始化一个类型，补上该类型的子条目。只补缺失的，或仍与官方原文一致的；用户改过的句子和区块外文字不覆盖。入口不点审批闸门。本仓自己的规则写在官方列表外的另一条顶层 bullet。定稿全文见 ADR 0062。
+_避免使用_：每类各写一段完整片段并逐字重复共性句、把共用主旨和特殊点写成夹注释的长段而不是总约束加子条目、在正文里穿插定位注释、把 observe 或 dream 列为硬约束模块、把 compose 当成第七类官方材料、未组合却写入 compose 子条目、整块覆盖已改过的硬约束、把用户写的条目当成可刷新片段、为每个模块拆独立硬约束区块、把未初始化的类型写入本层硬约束、在入口片段里点出各类审批闸门、把逐层查或 `edges <模块>` 写回总约束、在子条目里写检索触发条件或沉淀规则、改写 ADR 0062 定稿的空格或标点、用 edges 总入口 skill 的 description 替换硬约束总约束
 
 **专项工作区（Initiative Workspace）**：
 围绕一个明确目标持续组织材料、状态和产出的有边界工作空间；可直接产生需要提炼为 Edge 的经验。
@@ -265,7 +281,7 @@ _避免使用_：records 旁路、扫盘后直接改叶子或父索引、command
 
 | 命令 | 旗标 |
 | --- | --- |
-| `list` | 共享 `--filter` / `--group-by` 信封，外加全局 `--scope` / `--super` / `--all`。不另造域专用 list 旗标 |
+| `list` | 共享 `--filter` / `--group-by` 信封，外加全局 `--scope` / `--all`（`--super` 为废弃别名）。不另造域专用 list 旗标 |
 | `get` | 只收目标 |
 | `create` | metadata + `--body`，外加该类型真正需要的旗标 |
 | `update` | metadata + `--body`，外加该类型真正需要的旗标 |
@@ -311,8 +327,8 @@ _避免使用_：Agent Harness 的同义词、只等于 `.edges/` 目录、本�
 _避免使用_：Project Harness 的同义词、系统二落在 AGENTS 层入口上的名称、单纯的记忆库、固定归属某一层的组件
 
 **大脑（虚拟目录）**：
-把一个人看成一个不落盘的虚拟目录，位于此人自己的仓库之上。它和任何物理目录一样可以设置 harness，这个 harness 落成一个仓库（作者的那一个就是本仓），跨所有目录、只对此人成立。团队仓库的上一层是团队，不是某个人的大脑；此人在团队仓库里工作时，他的大脑 harness 按共享范围叠加生效。虚拟超节点的典型用法就是表示这一层。
-_避免使用_：本机某个物理父目录（如 `~/projects/`）、只给 personal agent 用的特殊机制、把大脑等同于承载其 harness 的仓库、把大脑当成团队仓库的父目录
+把一个人看成一个不落盘的虚拟目录，位于此人自己的仓库之上。它和任何物理目录一样可以设置 harness，这个 harness 落成一个仓库（作者的那一个就是本仓），跨所有目录、只对此人成立。团队仓库的上一层是团队，不是某个人的大脑；此人在团队仓库里工作时，他的大脑 harness 按共享范围叠加生效。虚拟超节点的典型用法就是表示这一层。给大脑加 harness 时，承载该 harness 的是仓库，被 harness 的对象是这个虚拟目录；接口上用 `--scope @external-target` 指定这一类外部目标（见 ADR 0064）。不要把大脑仓库路径本身当成 Harness目标，也不要把大脑等同于 `@external-target` 这个保留值——后者还可用于其他仓库之外的目标。
+_避免使用_：本机某个物理父目录（如 `~/projects/`）、只给 personal agent 用的特殊机制、把大脑等同于承载其 harness 的仓库、把大脑当成团队仓库的父目录、把大脑仓库路径本身当成 Harness目标、把大脑等同于 `@external-target` 保留值
 
 **共享范围（Sharing Scope）**：
 一份 harness 文件对谁成立、给谁读写，由它提交进哪个仓库、谁能访问该仓库来表达：目录所在仓库的 harness 对该仓库的协作者成立；大脑 harness 仓库对此人及其装入的 Agent 成立；团队自己的 harness 仓库对团队成员成立。「谁」按人或人群算，Agent 只负责写入。目录决定经验沉淀在哪里，共享范围决定它属于谁。gitignore 只用于把密码等隐私材料挡在仓库外，不构成「谁」的一层。

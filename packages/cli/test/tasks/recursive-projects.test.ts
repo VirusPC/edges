@@ -151,7 +151,7 @@ test("delete guidance retains the selected owner when root and Project share a s
     const result = await call(["tasks", "delete", rootTask.stem], selected);
     assert.equal(result.exitCode, 2);
     const reason = JSON.parse(result.stdout).reason;
-    assert.match(reason, /same --scope, --project and --super selection and target/);
+    assert.match(reason, /same --scope, --project and material-face selection and target/);
     assert.match(reason, /replace delete with status and append cancelled/);
     assert.doesNotMatch(reason, /Run: edges tasks status/);
   }

@@ -12,6 +12,8 @@ status: accepted
 
 **Amended by** [ADR 0059](0059-shared-preamble-and-per-type-deltas.md)（硬约束片段的结构以 0059 为准：共用主旨加按类型特殊点，不再每类一段完整片段）
 
+**Amended by** [ADR 0062](0062-hard-constraint-parent-and-module-bullets.md)（排版改为一条总约束加模块子条目；怎么查交给 `edges` skill。官方硬约束片段里的沉淀只保留「同时，注意随时沉淀新的内容」，子条目不写沉淀规则。第 1 点「按类型各写沉淀时机」和「点名经 `edges` 执行」不再适用）
+
 **Supersedes in part:** [ADR 0056](0056-reinit-snippets-and-uniform-timing.md) 第 3 点
 
 ## Decision

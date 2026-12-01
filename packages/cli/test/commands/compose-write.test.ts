@@ -123,3 +123,113 @@ test("a missing composed README does not block a host note", async (t) => {
   assert.match(readFileSync(path.join(root, "notes/README.md"), "utf8"), /INDEX\.md/);
   assert.doesNotMatch(readFileSync(path.join(root, "notes/AGENTS.md"), "utf8"), /INDEX\.md/);
 });
+
+test("composed checkouts are read-only from the host scope until --scope moves to that object", async (t) => {
+  const root = repo(t, "compose-readonly-");
+  const { brain } = hostWithBrain(root);
+  put(brain, "AGENTS.md", agents("", "- [notes](notes/AGENTS.md) — notes"));
+  put(brain, "notes/AGENTS.md", agents(""));
+  put(brain, "README.md", "# Brain\n");
+  git(["init"], root);
+  git(["add", "."], root);
+  git(["commit", "-m", "host"], root);
+  git(["init"], brain);
+  git(["add", "."], brain);
+  git(["commit", "-m", "brain"], brain);
+
+  // The composed note is created through the new interface: --scope already names the object.
+  const brainNote = await run(
+    ["--scope", `${brain}/@external-target`, "notes", "create", "--title", "Brain note", "--body", "inside"],
+    { env: {} },
+  );
+  assert.equal(brainNote.exitCode, 0, brainNote.stdout + brainNote.stderr);
+  const brainRel = (JSON.parse(brainNote.stdout) as { path: string }).path;
+
+  // Writes through the host scope into the composed checkout fail and say to move --scope.
+  const refused = /composed into scope .*read-only[\s\S]*Point --scope/;
+  const remember = await run(
+    ["--scope", root, "memory", "remember", "--target-dir", brain, "--type", "project", "--slug", "x", "--title", "X", "--description", "d", "--content", "c"],
+    { env: {} },
+  );
+  assert.equal(remember.exitCode, 2, remember.stdout + remember.stderr);
+  assert.match(remember.stdout + remember.stderr, refused);
+  const init = await run(["--scope", root, "init", "--target-dir", brain, "notes"], { env: {} });
+  assert.equal(init.exitCode, 2, init.stdout + init.stderr);
+  assert.match(init.stdout + init.stderr, refused);
+  const update = await run(
+    ["--scope", root, "notes", "update", `.edges/compose/brain/${brainRel}`, "--body", "through the host"],
+    { env: {} },
+  );
+  assert.equal(update.exitCode, 1, update.stdout + update.stderr);
+  assert.match(update.stdout + update.stderr, refused);
+  assert.doesNotMatch(readFileSync(path.join(brain, brainRel), "utf8"), /through the host/);
+  const remove = await run(
+    ["--scope", root, "notes", "delete", `.edges/compose/brain/${brainRel}`],
+    { env: {} },
+  );
+  assert.equal(remove.exitCode, 1, remove.stdout + remove.stderr);
+  assert.equal(existsSync(path.join(brain, brainRel)), true);
+
+  // Host writes and reads still work: its own materials, the composed entry list, and a composed note read.
+  const hostNote = await run(
+    ["--scope", root, "notes", "create", "--title", "Host note", "--body", "host face"],
+    { env: {} },
+  );
+  assert.equal(hostNote.exitCode, 0, hostNote.stdout + hostNote.stderr);
+  assert.match((JSON.parse(hostNote.stdout) as { path: string }).path, /^\.edges\/notes\//);
+  const composed = await run(["--scope", root, "compose", "list"], { env: {} });
+  assert.equal(composed.exitCode, 0, composed.stdout + composed.stderr);
+  assert.equal((JSON.parse(composed.stdout) as { entries: { name: string }[] }).entries[0]?.name, "brain");
+  const read = await run(
+    ["--scope", root, "notes", "get", `.edges/compose/brain/${brainRel}`],
+    { env: {} },
+  );
+  assert.equal(read.exitCode, 0, read.stdout + read.stderr);
+  assert.equal((JSON.parse(read.stdout) as { title: string }).title, "Brain note");
+});
+
+test("an external-target workspace writes its own root materials while composed checkouts stay read-only", async (t) => {
+  const root = repo(t, "compose-workspace-");
+  git(["init"], root);
+  const scope = `${root}/@external-target`;
+  const init = await run(["--scope", scope, "init", "notes"], { env: {} });
+  assert.equal(init.exitCode, 0, init.stdout + init.stderr);
+  const added = await run(
+    ["--scope", scope, "compose", "add", "--name", "brain", "--description", "Mounted brain"],
+    { env: {} },
+  );
+  assert.equal(added.exitCode, 0, added.stdout + added.stderr);
+  const brain = path.join(root, "brain");
+  assert.equal(path.resolve((JSON.parse(added.stdout) as { directory: string }).directory), brain);
+  mkdirSync(brain, { recursive: true });
+  git(["init"], brain);
+
+  // The workspace writes its own root-face materials.
+  const note = await run(
+    ["--scope", scope, "notes", "create", "--title", "Workspace note", "--body", "root face"],
+    { env: {} },
+  );
+  assert.equal(note.exitCode, 0, note.stdout + note.stderr);
+  assert.match((JSON.parse(note.stdout) as { path: string }).path, /^notes\//);
+
+  // Reads still reach the composed entry.
+  const listed = await run(["--scope", scope, "compose", "list"], { env: {} });
+  assert.equal(listed.exitCode, 0, listed.stdout + listed.stderr);
+  assert.equal((JSON.parse(listed.stdout) as { entries: { name: string }[] }).entries[0]?.name, "brain");
+
+  // Writes into the composed checkout are refused until --scope moves to that object.
+  const refused = /composed into scope .*read-only[\s\S]*Point --scope/;
+  const remember = await run(
+    ["--scope", scope, "memory", "remember", "--target-dir", brain, "--type", "project", "--slug", "x", "--title", "X", "--description", "d", "--content", "c"],
+    { env: {} },
+  );
+  assert.equal(remember.exitCode, 2, remember.stdout + remember.stderr);
+  assert.match(remember.stdout + remember.stderr, refused);
+
+  const moved = await run(
+    ["--scope", brain, "notes", "create", "--title", "Brain note", "--body", "own scope"],
+    { env: {} },
+  );
+  assert.equal(moved.exitCode, 0, moved.stdout + moved.stderr);
+  assert.match((JSON.parse(moved.stdout) as { path: string }).path, /^\.edges\/notes\//);
+});

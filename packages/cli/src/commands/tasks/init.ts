@@ -8,7 +8,7 @@ const HELP = "See edges tasks init --help for usage.\n";
 export function addTaskInitCommand(tasks: Command, ctx: CliContext): void {
   tasks
     .command("init")
-    .description("Initialize the tasks board and scope AGENTS.md. --super writes <scope>/tasks/.")
+    .description("Initialize the tasks board and scope AGENTS.md. @external-target writes <scope>/tasks/.")
     .option("--target-dir <directory>", "Explicit target scope (otherwise use --scope or scope discovery)")
     .option("--root-dir <directory>", "Boundary for the scope tree")
     .option("--description <text>", "Description in the parent scope index")

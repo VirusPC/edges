@@ -28,7 +28,8 @@ import { acquireWriteLock } from "./services/node/node-lock.js";
 import { installBundledSkills, SkillsInstallError } from "./services/skills/install-bundled.js";
 import { splitSkillsInstallArgs } from "./services/skills/split-skills-install-args.js";
 import { createRequire } from "node:module";
-import { resolveScope } from "./services/scope.js";
+import { resolveHarnessTarget, resolveScope, ScopeResolutionError } from "./services/scope.js";
+import { assertWriteOutsideComposedCheckouts } from "./services/compose/write-guard.js";
 import { resolveProjectSelection } from "./services/projects/selection.js";
 
 const VERSION = (createRequire(import.meta.url)("../package.json") as {
@@ -40,7 +41,8 @@ export type { CliContext, CliInput, CliResult };
 const ROOT_AFTER_HELP = `
 EXAMPLES
   edges --scope ./projects/demo tasks list
-  edges --scope ./projects/demo --super tasks list
+  edges --scope ./projects/demo/@external-target tasks list
+  edges --scope @external-target tasks list
   edges --scope . forest list
   edges --scope . forest list --form innermost --no-super
   edges --scope . compose list
@@ -64,6 +66,14 @@ EXAMPLES
   edges --scope ./projects/demo skills init
   edges --scope ./projects/demo tasks init
   edges memory --help
+
+SCOPE
+  --scope selects the harness target and has no default face: a directory keeps
+  materials in <directory>/.edges; the reserved value @external-target makes the
+  repository itself the material root; <path>/@external-target points at that
+  harness repository from elsewhere.
+  --super is a deprecated temporary alias: alone it means --scope @external-target;
+  with --scope <dir> it means --scope <dir>/@external-target.
 
 BREAKING RENAME
   The bin is edges only (not edges-note). There is no shim.
@@ -114,19 +124,19 @@ function addRootCommand(
     .name("edges")
     .option(
       "--scope <directory>",
-      "Target content scope (default: EDGES_SCOPE, EDGES_REPO, or cwd owner)",
+      "Harness target: a directory (materials in <directory>/.edges), @external-target (this repository is the material root), or <path>/@external-target (default: EDGES_SCOPE, EDGES_REPO, or cwd owner)",
     )
     .option(
       "--project <directory>",
-      "Project directory relative to the selected projects material (<scope>/.edges/projects, or <scope>/projects with --super)",
+      "Project directory relative to the selected projects material (<scope>/.edges/projects, or <scope>/projects with @external-target)",
     )
     .option(
       "--super",
-      "Use scope-relative materials via a runtime SuperAgentsNode. --project then resolves under <scope>/projects; selected Project materials stay in P/<module>",
+      "Deprecated alias of --scope @external-target; with --scope <dir> it means --scope <dir>/@external-target",
     )
     .option(
       "--all",
-      "Read independent systems below the selected scope or Project; combines with --super",
+      "Read independent systems below the selected scope or Project; combines with @external-target",
     )
     .option(
       "--exclude <modules>",
@@ -152,10 +162,15 @@ function addRootCommand(
       all?: boolean;
       exclude?: string[];
     }>();
-    if (useSuper) ctx.super = true;
     if (all) ctx.all = true;
     if (exclude !== undefined) ctx.exclude = parseExcludedModules(exclude);
-    if (scope !== undefined) ctx.env = { ...ctx.env, EDGES_SCOPE: scope };
+    // ADR 0064: one knob. The reserved @external-target value (and the deprecated
+    // --super alias) resolve here, before any path.resolve of the raw value.
+    const selection = resolveHarnessTarget({ scope, super: useSuper === true, env: ctx.env });
+    if (selection) {
+      ctx.env = { ...ctx.env, EDGES_SCOPE: selection.scopeDir };
+      if (selection.external) ctx.super = true;
+    }
     if (project !== undefined && (command.opts().targetDir !== undefined || command.opts().repoDir !== undefined)) {
       throw new Error("--project cannot be combined with --target-dir or --repo-dir; select the owner with --scope.");
     }
@@ -163,9 +178,20 @@ function addRootCommand(
     if (all && target !== undefined) {
       throw new Error("--all is only supported by read commands.");
     }
-    if (target !== undefined) await beforeWrite?.(target);
+    if (target !== undefined) {
+      // Composed checkouts are read-only in the composing scope (ADR 0064): refuse
+      // writes whose explicit target lands inside one, until --scope moves there.
+      const writeDir = commandExplicitWriteDir(command);
+      if (writeDir !== undefined) {
+        const guardScope = selection?.scopeDir ?? discoverGuardScope(ctx.env);
+        if (guardScope !== undefined) {
+          assertWriteOutsideComposedCheckouts(guardScope, writeDir, { super: ctx.super === true });
+        }
+      }
+      await beforeWrite?.(target);
+    }
     // Validation reads happen under the same lock as the ensuing write.
-    if (project !== undefined) ctx.project = await resolveProjectSelection(resolveScope(ctx.env), project, { super: useSuper === true });
+    if (project !== undefined) ctx.project = await resolveProjectSelection(resolveScope(ctx.env), project, { super: ctx.super === true });
   });
 
   program.action(() => {
@@ -214,6 +240,19 @@ function commandWriteTarget(
       (["add", "update", "list"].includes(name) ||
         (name === "doctor" && options.apply)));
   if (!writes) return undefined;
+  const explicit = commandExplicitWriteDir(command);
+  if (explicit !== undefined) return explicit;
+  // Scope/environment values are literal paths, including a quoted tilde.
+  return path.resolve(
+    env.EDGES_SCOPE?.trim() || env.EDGES_REPO?.trim() || process.cwd(),
+  );
+}
+
+/** The directory a write command was explicitly pointed at (`--target-dir` / `--repo-dir`), if any. */
+function commandExplicitWriteDir(command: Command): string | undefined {
+  const name = command.name(),
+    parent = command.parent?.name();
+  const options = command.opts();
   if (
     options.targetDir &&
     (parent === "memory" ||
@@ -231,10 +270,17 @@ function commandWriteTarget(
     options.repoDir !== undefined
   )
     return path.resolve(expandHomePath(options.repoDir, true));
-  // Scope/environment values are literal paths, including a quoted tilde.
-  return path.resolve(
-    env.EDGES_SCOPE?.trim() || env.EDGES_REPO?.trim() || process.cwd(),
-  );
+  return undefined;
+}
+
+/** Scope for the compose write guard when no explicit selection was given; undefined when nothing owns cwd. */
+function discoverGuardScope(env: NodeJS.ProcessEnv): string | undefined {
+  try {
+    return resolveScope(env);
+  } catch (error) {
+    if (error instanceof ScopeResolutionError) return undefined;
+    throw error;
+  }
 }
 
 function helpText(text: string): string {

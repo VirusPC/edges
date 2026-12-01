@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-01
+
+### Changed
+
+- **skill 不再提 `--super`，只讲 `--scope` 与 `@external-target`；CLI 别名仍可用。** 删掉「关键参数」的 `--super` 小节，正文、references 与命令示例里的废弃别名说明、「Super 入口 / SuperAgentsNode」等内部叫法一律改写：`--all` 说明改为「不自动把发现的系统当作 `@external-target` 处理」，运行时入口改称「scope 自身的运行时入口」，MCP `new_note` 选择直属材料面的布尔参数不再具名、以工具 schema 为准。CLI 的 `--super` 废弃别名不受影响，旧脚本照跑。「先确定 Harness目标，再操作对应材料根……」这句移到正文第一行并加粗，作为最醒目的强调。
+
+## [0.6.2] - 2026-12-01
+
+### Changed
+
+- **「关键参数」按 ADR 0064 重写：`--scope` 是最关键的通用参数，`--super` 降为废弃别名。** `--scope` 提到最前并讲细：取值是目录路径（材料在 `<目录>/.edges`）或保留值 `@external-target`（整仓即材料根，从别处写 `<路径>/@external-target`），没有默认材料面，每次必须显式写出。`--super` 标明废弃，写清三条对应关系：`--super` ≡ `--scope @external-target`；`--scope <路径> --super` ≡ `--scope <路径>/@external-target`；与保留值同写是冗余不报错。模块通用操作开头改为先确定 Harness目标再操作对应材料根，命令例子改成新写法并保留一行别名对照。
+- **补「当前 scope 下被 compose 的仓只查不写」。** 查询仍可检索被组合仓库作参考；create / update / delete / remember 不得写进这些 checkout，要写先把 `--scope` 显式改到那个对象。
+- **独立仓引导句同步新接口。** `edges init --scope @external-target` 在 `AGENTS.md` 硬约束写的是「这是独立 edges harness 仓库，管理本仓须显式使用 `--scope @external-target`」，不再出现「优先考虑加 `--super`」。
+
+## [0.6.1] - 2026-12-01
+
+### Changed
+
+- **模块通用操作的命令例子里补了 `--super` 示例。** 紧跟现有 `--project` 例子之后，注明材料根是 `<scope>/`，不是 `<scope>/.edges/`。
+
+## [0.6.0] - 2026-12-01
+
+### Changed
+
+- **正文按 ADR 0063 重组为四节：模块类型 → 模块通用操作 → 模块特定操作 → 不要用本 skill 的时候。** 删掉「通用形状」和「先选模块」表；共用约定改写进「模块通用操作」，并新增「关键参数」小节突出讲解 `--super`（最前、最细）、`--scope`、`--project`、`--all`；共享长期记忆说明压缩后放在通用操作末尾。模块特定操作按 memory、skills、notes、tasks、routines、projects、compose 分节，references 全部保留，只调整引用位置。
+- **description 换成 ADR 0063 定稿全文。** 写清 Edges 是什么、含哪几类内容、何时加载本 skill；它与 ADR 0062 的硬约束总约束是两份不同文案，不可互相替换。
+
 ## [0.5.0] - 2026-12-01
 
 ### Changed

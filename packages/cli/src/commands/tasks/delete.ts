@@ -10,7 +10,7 @@ export function addDeleteCommand(tasks: Command, ctx: CliContext): void {
     .action(() => {
       ctx.result = failTask(
         "VALIDATION_ERROR",
-        "edges tasks delete does not delete files. Keep the same --scope, --project and --super selection and target; replace delete with status and append cancelled.",
+        "edges tasks delete does not delete files. Keep the same --scope, --project and material-face selection and target; replace delete with status and append cancelled.",
       );
     });
 }

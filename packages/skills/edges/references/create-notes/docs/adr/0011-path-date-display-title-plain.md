@@ -9,7 +9,7 @@ Accepted
 ## Decision
 在所选材料根下，路径用 `notes/YYYY-MM-DD--主题简述/INDEX.md`。`--title`、正文 `#`、frontmatter `title` 只写主题简述。
 
-2026-11-02 补充：本 ADR 约定日期与标题，不固定 scope 的存储位置。材料根遵循 CLI 的统一选择：默认 scope/.edges、选定 Project 的 P，或未选 Project 的 super scope。
+2026-11-02 补充：本 ADR 约定日期与标题，不固定 scope 的存储位置。材料根遵循 CLI 的统一选择：默认 scope/.edges、选定 Project 的 P，或未选 Project 时的 `@external-target` 材料根（scope 直属）。
 
 ## Consequences
 范例一级标题写 `# 主题简述`。旧笔记不回写。

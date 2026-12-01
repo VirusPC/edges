@@ -10,7 +10,7 @@ export function addProjectDeleteCommand(project: Command, ctx: CliContext): void
   project
     .command("delete")
     .description("Delete one project container")
-    .argument("<path>", ".edges/projects/<stem>/INDEX.md (--super: projects/<stem>/INDEX.md)")
+    .argument("<path>", ".edges/projects/<stem>/INDEX.md (@external-target: projects/<stem>/INDEX.md)")
     .option("--recursive", "Delete the Project directory including child materials and resources")
     .action(async (entryPath: string, opts: { recursive?: boolean }) => {
       try {

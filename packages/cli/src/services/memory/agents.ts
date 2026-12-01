@@ -75,6 +75,10 @@ export async function syncAgentsBlocks(directory: string, local = "", children =
     return syncLoadedAgents(service, await service.get(file, AgentsNode), file, directory, local, children);
 }
 export const INDEPENDENT_HARNESS_CONSTRAINT =
+  "这是独立 edges harness 仓库，管理本仓须显式使用 --scope @external-target";
+
+/** Official wording before ADR 0064. An exact leftover bullet is rewritten to the new sentence, never duplicated. */
+const LEGACY_INDEPENDENT_HARNESS_CONSTRAINT =
   "这是独立 edges harness 仓库，调用 edges cli 时优先考虑加 --super 参数";
 
 export async function syncTargetAgents(
@@ -94,12 +98,24 @@ export async function syncTargetAgents(
 export async function ensureIndependentHarnessConstraint(target: string, service: NodeService): Promise<"preserved" | "updated"> {
   const file = prepareMemoryWrite(target, join(target, AGENTS_FILE_NAME));
   const current = isFile(file) ? readText(file) : "";
-  if (current.includes(INDEPENDENT_HARNESS_CONSTRAINT)) return "preserved";
   const end = "<!-- edges-constraints:end -->";
   if (!current.includes(end)) return "preserved";
+  const line = `- ${INDEPENDENT_HARNESS_CONSTRAINT}`;
+  const legacyLine = `- ${LEGACY_INDEPENDENT_HARNESS_CONSTRAINT}`;
+  const lines = current.split("\n");
+  let body: string;
+  if (current.includes(INDEPENDENT_HARNESS_CONSTRAINT)) {
+    if (!lines.includes(legacyLine)) return "preserved";
+    body = lines.filter((entry) => entry !== legacyLine).join("\n");
+  } else if (lines.includes(legacyLine)) {
+    body = lines.map((entry) => (entry === legacyLine ? line : entry)).join("\n");
+  } else {
+    body = current.replace(end, `${line}\n${end}`);
+  }
+  if (body === current) return "preserved";
   const node = await service.get(file, AgentsNode);
   if (!node) return "preserved";
-  await service.update(node, { body: current.replace(end, `- ${INDEPENDENT_HARNESS_CONSTRAINT}\n${end}`) });
+  await service.update(node, { body });
   return "updated";
 }
 export const normalizeIndexDescription = (target: string, description?: string) => description?.trim().replace(/\s+/g, " ") ||

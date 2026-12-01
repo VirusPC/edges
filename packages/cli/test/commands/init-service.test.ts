@@ -39,7 +39,8 @@ async function tree(root: string): Promise<Map<string, string>> {
 test("edges init --help lists tasks with modules this command creates and keeps routines out", async () => {
   const help = await run(["init", "--help"], { env: {} });
   assert.equal(help.exitCode, 0, help.stdout + help.stderr);
-  assert.match(help.stdout, /--super uses <scope>\/<module>\//);
+  assert.match(help.stdout, /--scope @external-target \(or <path>\/@external-target\) uses <scope>\/<module>\//);
+  assert.match(help.stdout, /--super is a deprecated temporary alias/);
   assert.doesNotMatch(help.stdout, /does not read --super/);
   const createdAt = help.stdout.indexOf("CREATED WHEN NO MODULE IS GIVEN");
   const notCreatedAt = help.stdout.indexOf("NOT CREATED HERE");
@@ -112,8 +113,10 @@ test("edges init on an empty scope writes AGENTS, public memory types, and harne
   assert.match(index, /routines\/README\.md/);
   assert.match(index, /memory\/feedbacks\/README\.md/);
   assert.doesNotMatch(index, /^---/m);
-  assert.equal(agents.split("材料放在本层").length - 1, 1);
-  for (const point of ["只改文案时不查", "话题可能已经有笔记时先查", "动手前先查本层的 managed 技能", "提到待办、进度、下一步", "提到定时、周期或例行工作", "给任务、笔记选主题前先查"]) {
+  assert.equal(agents.split("添加harness 能力").length - 1, 1);
+  assert.ok(!agents.includes("edges-seed"), agents);
+  assert.match(agents, /\n  - memory：项目知识、用户反馈/);
+  for (const point of ["项目知识、用户反馈", "侧重可复用流程性内容", "用户主动记录的长文", "待办、进度、任务型内容", "定时任务、周期任务", "围绕某一个主题"]) {
     assert.match(agents, new RegExp(point));
   }
 });
@@ -187,10 +190,10 @@ test("single module init writes only that module and its constraint point", asyn
   assert.equal(existsSync(path.join(root, ".edges/routines/README.md")), false);
   assert.equal(existsSync(path.join(root, ".edges/memory/feedbacks/README.md")), false);
   const agents = await readFile(path.join(root, "AGENTS.md"), "utf8");
-  assert.match(agents, /话题可能已经有笔记时先查/);
-  assert.doesNotMatch(agents, /只改文案时不查/);
-  assert.doesNotMatch(agents, /提到定时、周期或例行工作/);
-  assert.equal(agents.split("材料放在本层").length - 1, 1);
+  assert.match(agents, /用户主动记录的长文/);
+  assert.doesNotMatch(agents, /项目知识、用户反馈/);
+  assert.doesNotMatch(agents, /定时任务、周期任务/);
+  assert.equal(agents.split("添加harness 能力").length - 1, 1);
 });
 
 test("re-running init on an older default set adds routines without rewriting the preamble", async (t) => {
@@ -200,17 +203,19 @@ test("re-running init on an older default set adds routines without rewriting th
   assert.equal(existsSync(path.join(root, ".edges/routines/README.md")), false);
   const agentsPath = path.join(root, "AGENTS.md");
   const before = await readFile(agentsPath, "utf8");
-  const edited = before.replace("材料放在本层", "材料放在用户改过的本层");
+  const edited = before.replace("Edges可以为仓库里的任意目录，添加harness 能力", "用户改写过的总约束");
   const { writeFile } = await import("node:fs/promises");
   await writeFile(agentsPath, edited);
   const second = await run(["--scope", root, "init"], { env: {} });
   assert.equal(second.exitCode, 0, second.stdout + second.stderr);
   assert.equal(existsSync(path.join(root, ".edges/routines/README.md")), true);
   const after = await readFile(agentsPath, "utf8");
-  assert.match(after, /材料放在用户改过的本层/);
-  assert.equal(after.split("材料放在").length - 1, 1);
-  assert.match(after, /提到定时、周期或例行工作/);
-  assert.match(after, /话题可能已经有笔记时先查/);
+  assert.match(after, /用户改写过的总约束/);
+  assert.equal(after.split("Edges可以为仓库里的任意目录").length - 1, 0);
+  assert.equal(after.split("  - memory：项目知识、用户反馈").length - 1, 1);
+  assert.ok(after.indexOf("用户改写过的总约束") < after.indexOf("  - memory："), after);
+  assert.match(after, /定时任务、周期任务/);
+  assert.match(after, /用户主动记录的长文/);
 });
 
 test("a user-edited type point is kept and an old official sentence is refreshed", async (t) => {
@@ -219,7 +224,7 @@ test("a user-edited type point is kept and an old official sentence is refreshed
   assert.equal(first.exitCode, 0, first.stdout + first.stderr);
   const agentsPath = path.join(root, "AGENTS.md");
   const { writeFile } = await import("node:fs/promises");
-  const edited = (await readFile(agentsPath, "utf8")).replace("不新开", "不新开，这是用户改过的句子");
+  const edited = (await readFile(agentsPath, "utf8")).replace("笔记类型的内容", "笔记类型的内容，这是用户改过的句子");
   const withOld = `${edited.replace(
     "<!-- edges-constraints:end -->",
     "- 本目录有项目记忆。提问或动手前用 `$edges-memory-ask`；该沉淀用 `$edges-memory-remember`。本轮查过不重复。\n<!-- edges-constraints:end -->",
@@ -228,13 +233,32 @@ test("a user-edited type point is kept and an old official sentence is refreshed
   const second = await run(["--scope", root, "init", "notes", "memory"], { env: {} });
   assert.equal(second.exitCode, 0, second.stdout + second.stderr);
   const after = await readFile(agentsPath, "utf8");
-  assert.match(after, /不新开，这是用户改过的句子/);
+  assert.match(after, /这是用户改过的句子/);
   assert.doesNotMatch(after, /\$edges-memory-ask/);
-  assert.match(after, /只改文案时不查/);
-  assert.equal(after.split("材料放在本层").length - 1, 1);
-  const notesAt = after.indexOf("不新开，这是用户改过的句子");
-  const memoryAt = after.indexOf("只改文案时不查");
+  assert.match(after, /项目知识、用户反馈/);
+  assert.ok(!after.includes("edges-seed"), after);
+  assert.equal(after.split("添加harness 能力").length - 1, 1);
+  const notesAt = after.indexOf("这是用户改过的句子");
+  const memoryAt = after.indexOf("项目知识、用户反馈");
   assert.ok(memoryAt >= 0 && memoryAt < notesAt, after);
+});
+
+test("a scope with compose entries gains the compose sub-item after the initialized types", async (t) => {
+  const root = await scope(t);
+  const first = await run(["--scope", root, "init"], { env: {} });
+  assert.equal(first.exitCode, 0, first.stdout + first.stderr);
+  const agentsPath = path.join(root, "AGENTS.md");
+  assert.ok(!(await readFile(agentsPath, "utf8")).includes("compose："));
+  const added = await run(["--scope", root, "compose", "add", "--name", "brain", "--description", "Mounted brain"], { env: {} });
+  assert.equal(added.exitCode, 0, added.stdout + added.stderr);
+  const second = await run(["--scope", root, "init", "notes"], { env: {} });
+  assert.equal(second.exitCode, 0, second.stdout + second.stderr);
+  const after = await readFile(agentsPath, "utf8");
+  const composeAt = after.indexOf("  - compose：挂载进来的其他仓库，也是重要参考资料，可能包含所有类型的 harness 内容");
+  assert.ok(composeAt > after.indexOf("  - projects："), after);
+  const third = await run(["--scope", root, "init", "notes"], { env: {} });
+  assert.equal(third.exitCode, 0, third.stdout + third.stderr);
+  assert.equal(await readFile(agentsPath, "utf8"), after);
 });
 
 test("commands do not import the harness material catalog", () => {

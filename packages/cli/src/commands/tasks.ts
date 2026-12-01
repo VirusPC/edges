@@ -15,9 +15,9 @@ const TASKS_AFTER_HELP = `
 TARGET
   edges --scope <directory> tasks ...
   edges --scope <directory> --project <path> tasks ...
-  --project selects an existing Project under scope/.edges/projects, or scope/projects with --super.
+  --project selects an existing Project under scope/.edges/projects, or scope/projects with @external-target.
   Tasks live directly at the selected material root: tasks/<status>/<stem>/INDEX.md.
-  --super and --all are root switches. --all is read-only.
+  @external-target (via --scope) and --all are root switches; --super is a deprecated alias. --all is read-only.
 COMMANDS
   list [--status <status>] [--priority <priority>]... [--sort priority] [--group-by <field>]
   get <stem|path>
