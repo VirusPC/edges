@@ -40,7 +40,7 @@ status: accepted
 
 ## Consequences
 
-- 本 ADR 只定接口与术语；CLI 与 skill 已按它落地。解析集中在 `packages/cli/src/services/scope.ts`（`parseScopeTarget` / `resolveHarnessTarget`，保留值在任何 `path.resolve` 之前解析），`packages/cli/src/program.ts` 的 preAction 把新接口与 `--super` 别名归一成既有的 `{ scopeDir, super }`，复用 `materialHarnessRoot` 与 `SuperAgentsNode`；「当前 scope 下被组合 checkout 只查不写」由 `packages/cli/src/services/compose/write-guard.ts` 在 CLI 写入口与 `openNodeSession` 的 `assertWrite` 两处执行。独立仓引导句在 `packages/cli/src/services/memory/agents.ts` 换成新官方句，旧官方句在再次 init 时精确替换、不重复。随包 `edges` skill 升到 0.6.2、`edges-onboarding` 升到 0.7.5。
+- 本 ADR 只定接口与术语；CLI 与 skill 已按它落地。解析集中在 `packages/cli/src/services/scope.ts`（`parseScopeTarget` / `resolveHarnessTarget`，保留值在任何 `path.resolve` 之前解析），`packages/cli/src/program.ts` 的 preAction 把新接口与 `--super` 别名归一成既有的 `{ scopeDir, super }`，复用 `materialHarnessRoot` 与 `SuperAgentsNode`；「当前 scope 下被组合 checkout 只查不写」由 `packages/cli/src/services/compose/write-guard.ts` 在 CLI 写入口与 `openNodeSession` 的 `assertWrite` 两处执行。独立仓引导句在 `packages/cli/src/services/memory/agents.ts` 换成新官方句，旧官方句在再次 init 时精确替换、不重复。随包 `edges` skill 升到 0.6.3、`edges-onboarding` 升到 0.7.6；skill 不提 `--super`，CLI 保留废弃别名。
 - 从本 ADR 起，文档与术语以 `--scope` / `@external-target` 为正统；`--super` 仅作为暂时同义、标明废弃。
 - 「虚拟超节点 / SuperAgentsNode」仍是运行时节点概念与实现类名，不废这个词。接口上启用这类「目标在仓库之外、整仓即 harness」的方式，改为 `--scope @external-target` 或 `--scope <路径>/@external-target`；`--super` 是暂时别名，不再是第二旋钮。
 - [ADR 0063](0063-edges-skill-official-structure.md) 的四节结构与 description 定稿不变；其「关键参数」按本 ADR 调整：`--scope` 最前最细，`--super` 降为废弃别名。

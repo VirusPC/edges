@@ -241,7 +241,7 @@ _避免使用_：把所有类型都套进 remember、因技能入口合并而扩
 _避免使用_：把业务技能算进随包入口、用旧的独立 ask / remember / create-notes 等名称指现行公开入口、为旧技能名保留别名或软链（硬切断，见 ADR 0055）、把观察复盘和创建例程融成一个 skill、把这三个附加 skill 并进 `edges` 的 references、为 `edges-langfuse-agent-tracing` 在下次发版后保留别名、用 edges-routine、edges-dream-routine 或 edges-create-routine 指创建 dream 例程的公开入口
 
 **edges 总入口 skill**：
-随包日常入口 `edges`。description 写清 Edges 是什么、含哪几类内容、何时加载；正文只按模块类型、模块通用操作、模块特定操作、不要用本 skill 的时候这一顺序组织。模块通用操作里用「关键参数」小节先详写 `--scope`（含 `@external-target` 与 `<路径>/@external-target`），再把 `--super` 标为废弃别名并写清三条对应关系，然后分别写清 `--project`、`--all`。它的 description 定稿与硬约束官方片段的总约束是两份不同的官方文案，不可互相改写。接口正统已由 ADR 0064 改为 `--scope @external-target` 指定 Harness目标，skill 0.6.2 已按此改写（四节结构与 description 定稿不变），CLI 帮助与 skill 里都标明 `--super` 是废弃别名。见 ADR 0063、ADR 0062、ADR 0064。
+随包日常入口 `edges`。description 写清 Edges 是什么、含哪几类内容、何时加载；正文首行加粗写「先确定 Harness目标，再操作对应材料根」，之后只按模块类型、模块通用操作、模块特定操作、不要用本 skill 的时候这一顺序组织。模块通用操作里用「关键参数」小节只讲 `--scope`——取值只有两种形态：目录路径（材料在 `<目录>/.edges`）或保留值 `@external-target`（材料根是仓库根），从别处操作那个 harness 仓库时写 `<路径>/@external-target`——然后分别写清 `--project`、`--all`，不在 skill 里提 `--super`。它的 description 定稿与硬约束官方片段的总约束是两份不同的官方文案，不可互相改写。接口正统已由 ADR 0064 改为 `--scope @external-target` 指定 Harness目标，skill 0.6.3 已按此改写（四节结构与 description 定稿不变），CLI 帮助里标明 `--super` 是废弃别名。见 ADR 0063、ADR 0062、ADR 0064。
 _避免使用_：把 skill description 和硬约束总约束当成同一段原文互相替换、把关键参数写成一句带过、用「先选模块」表或追加章节代替这四节、把 onboarding / observe / dream 写进 description 当加载条件、把整理对话或开卡列入「不要用本 skill」、把 ADR 0064 的新接口当成 skill 已改写
 
 **分层初始化**：
