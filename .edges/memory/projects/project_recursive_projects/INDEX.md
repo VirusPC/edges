@@ -9,7 +9,7 @@ metadata:
   edges-agent-client: codex
   edges-username: VirusPC
   edges-email: cheng.peng.helloworld@gmail.com
-  edges-updated-at: '2026-11-02T12:34:45+08:00'
+  edges-updated-at: '2026-12-01T22:31:42+08:00'
 ---
 
 # 递归 Project 与统一归属：已实现约定
@@ -77,9 +77,9 @@ edges --scope /repo --project 'P/projects/Q' memory remember ...
 
 ## 3. 公共选择器与受控边界（已落实）
 
-1. 在命令根统一解析 `--scope` 与 `--project`，先算候选目录，在现有锁保护下验证，再统一选择材料根与查询入口。保留基础 scope 的约束；不能只把 scope 改为 P 后继续追加 .edges，也不靠暗开 --super 实现 Project 分组。模块路径复用现有 material 配置和公共辅助函数。
+1. 在命令根统一解析 `--scope` 与 `--project`，先算候选目录，在现有锁保护下验证，再统一选择材料根与查询入口。保留基础 scope 的约束；不能只把 scope 改为 P 后继续追加 .edges，也不靠暗开 @external-target 实现 Project 分组。模块路径复用现有 material 配置和公共辅助函数。
 2. 不接受绝对 Project 路径、空值、父级逃逸、指向非 Project 的目录或穿越到根外的软链接；目标必须是已经存在且可验证的 Project。不存在时明确报错，不隐式创建。
-3. Project 选择基准固定为 scope/.edges/projects；选中后的材料根固定为 Project 目录。未指定 Project 的显式 --super 沿用旧规则。建议明确优先级：选中 Project 后，以其材料根和组成入口为准，同时传 --super 不再改变这两个选择，也不把 Project 转成虚拟系统；避免新增组合布局或另造目录解析分支。
+3. Project 选择基准固定为 scope/.edges/projects；选中后的材料根固定为 Project 目录。未指定 Project 的显式 @external-target 沿用旧规则。建议明确优先级：选中 Project 后，以其材料根和组成入口为准，同时 scope 取 @external-target 不再改变这两个选择，也不把 Project 转成虚拟系统；避免新增组合布局或另造目录解析分支。
 4. 当前基线只有 `compose add --path`，不是所有 create 已有此参数；它与未来通用目标路径均应受所选 Project 和模块边界约束。现有 `--target-dir` / `--repo-dir` 与全局选择冲突时拒绝，不能悄悄覆盖。上传源文件等输入参数保留既有 cwd 基准，不与目标目录混用。
 5. 全局选择不等于移动：`tasks update` 不再以 `--project` 表示重新分组。跨 Project 归属移动复用受控目录移动能力，单独明确来源和目标。
 6. 保留已有查询语义：默认递归查询所选入口已登记的 local + descendants 组成树，包含登记可达的子 Project。Project 直接作为组成容器进入，不必先转成 AGENTS 系统。`includeHarness:false` 仍禁止自动进入内容自身的维护关系。`--all` 保留原组成树并额外发现所选物理范围内的独立系统，不回到原根扩大范围，也不能遗漏没有 AGENTS 的 Project 容器。它不是“开启递归”。
@@ -138,7 +138,7 @@ edges --scope /repo --project 'P/projects/Q' memory remember ...
 2. 做共享选择器与 Project 入口/初始化，落实两至三层嵌套和类型边界测试。
 3. 同步移除 Task Project 模型，调整任务路径、schema、看板与分类；避免中间态让旧 `--project` 与全局参数冲突。调用方不再照搬旧 Task Project 来源示例，Artifacts 协议保持原样。
 4. 提供迁移预览与显式 apply；先用夹具验证冲突、重跑、失败恢复，再迁移仓库真实任务。
-5. 跑 CLI 相关测试、schema 合同与审阅前端测试。回归默认 scope、Project、子 Project、super、all、exclude、软链接与同名任务，并确认全局参数处理不影响原有服务命令。
+5. 跑 CLI 相关测试、schema 合同与审阅前端测试。回归默认 scope、Project、子 Project、@external-target、all、exclude、软链接与同名任务，并确认全局参数处理不影响原有服务命令。
 
 验收必须覆盖：目录材料模块共享同一选择结果；未指定 Project 的内容保持上层归属；嵌套无深度特判；任务无 `_default` 和第二套 Project 元数据；迁移前后任务/日志数量一致且身份不串；非空删除受控；Artifacts 无来源发布和既有 evaluation 服务行为不因目录重构而改变。
 
@@ -217,7 +217,7 @@ edges --scope /repo --project 'P/projects/Q' memory remember ...
 既有能力应延续，不再增加独立的模块或配置体系。总审包含以下剩余实现建议：
 
 1. **保留任务跨 Project 调整归属。** 全局 --project 选择源容器；tasks update 以 --to-project <相对路径> 选择目标，或 --to-default 返回当前 scope 的未归属板。两者互斥，未提供则只改原位字段；这不恢复 _default 目录。继续用公共 Project 选择器和 NodeService.move，状态、stem、资源与日志跟随，分类审阅用同一入口落地。
-2. **明确参数优先级。** Project 一旦选中，就使用它的材料根和组成入口；--super 不改这个选择。未选 Project 时保留 --super 的既有行为。--all 仍只用于读取，不扩大到选择范围之外；--target-dir/--repo-dir 与已选 Project 冲突时明确报错。现有通用 --path 扩展另有任务，不借本次扩大为全模块任意目录写入。
+2. **明确参数优先级。** Project 一旦选中，就使用它的材料根和组成入口；@external-target 不改这个选择。未选 Project 时保留 @external-target 的既有行为。--all 仍只用于读取，不扩大到选择范围之外；--target-dir/--repo-dir 与已选 Project 冲突时明确报错。现有通用 --path 扩展另有任务，不借本次扩大为全模块任意目录写入。
 3. **所有操作沿真实归属校验。** 同名任务 stem 不擅自选第一个；有歧义就要求项目选择或明确路径。读、写、移动和删除都使用同一模块与入口验证，不因祖先目录包含 projects 就把内部 Note 当 Project。
 
 实施顺序：公共定位/节点组成 → 各目录模块接入 → Tasks 模型与审阅页/skills 同步 → 迁移脚本及预览 → 在无冲突时迁移框架仓任务 → 文档与回归验证 → 交付可审阅变更。真实 Project 删除不属于本次执行内容。

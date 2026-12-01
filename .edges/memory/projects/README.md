@@ -74,9 +74,9 @@ format: ordinary
 
 - [递归系统二：系统入口 AGENTS.md 带组成登记](<project_recursive_system_two_entry/INDEX.md>) — 改节点模型、AGENTS.md、Project Harness 或 layout 时打开：核心是递归系统二；系统入口为 AGENTS.md 且必须带组成登记；从 scope 系统入口经登记可达才算节点；无 isLeaf；Task/Note/Skill 由登记挂入。曾议 AGENTS 不带 entries 已否。谁必须有真实 AGENTS 见 grill Q10。
 
-- [虚拟超节点用于个人根与个人任务查询](<project_virtual_system_entry_personal_root/INDEX.md>) — 设计个人任务或无 AGENTS.md 的主体根时：默认 scope/AGENTS.md；显式 \-\-super 启用 SuperAgentsNode（继承 AgentsNode，不落盘）。勿用 VirtualSuperNode。
+- [虚拟超节点用于个人根与个人任务查询](<project_virtual_system_entry_personal_root/INDEX.md>) — 设计个人任务或无 AGENTS.md 的主体根时：默认 scope/AGENTS.md；显式 @external\-target 启用 SuperAgentsNode（实现类，继承 AgentsNode，不落盘）。勿用 VirtualSuperNode。
 
-- [grill：README entries、任意目录 init、叶子 INDEX.md](<project_grill_system_entry_q9b_q10_q11/INDEX.md>) — 续节点模型 grill：Q9b 根 README 增 entries 供 \-\-super 虚拟超节点下钻；Q10 任意目录用户 init；Q11 虚拟超节点另卡；Q12 组织清单 README、内容叶子 INDEX.md。
+- [grill：README entries、任意目录 init、叶子 INDEX.md](<project_grill_system_entry_q9b_q10_q11/INDEX.md>) — 续节点模型 grill：Q9b 根 README 增 entries 供 @external\-target 虚拟超节点下钻；Q10 任意目录用户 init；Q11 虚拟超节点另卡；Q12 组织清单 README、内容叶子 INDEX.md。
 
 - [组织清单 README.md，内容叶子 INDEX.md](<project_document_entry_readme_index/INDEX.md>) — 改节点入口文件名、Task/Note/Memory 路径或类型索引形状时：组织清单一律 README.md\+entries；内容叶子为 INDEX.md；Skill 仍 SKILL.md；系统入口仍 AGENTS.md。不要把 Task 正文写成 README。
 
@@ -86,7 +86,7 @@ format: ordinary
 
 - [节点模型落地前先写 spec 与 ADR](<project_grill_q16_spec_and_adr_first/INDEX.md>) — 改递归系统二入口、entries 标记或 INDEX 迁移前：先完成设计 spec 与 ADR 并经人审，再 writing\-plans；本步不写生产代码。
 
-- [四种入口可组织；README 下层仍 README；虚拟超节点须 \-\-super](<project_grill_arch_all_org_readme_virtual_flag/INDEX.md>) — 改 traverse/架构图时：四入口可组织；README 下层只挂 README；虚拟超节点须显式 \-\-super，默认 scope/AGENTS.md，不因缺 AGENTS 自动合成。
+- [四种入口可组织；README 下层仍 README；虚拟超节点须 @external\-target](<project_grill_arch_all_org_readme_virtual_flag/INDEX.md>) — 改 traverse/架构图时：四入口可组织；README 下层只挂 README；虚拟超节点须显式 @external\-target，默认 scope/AGENTS.md，不因缺 AGENTS 自动合成。
 
 - [InternalNode 承接组成索引](<project_grill_basenode_type_agents_readme_text/INDEX.md>) — 改节点类层次或 type 时：AgentsNode 与 ReadmeNode 继承 InternalNode；业务节点继承 BaseNode；LeafNode 是纯 text；组织/叶子看组成登记，type 不含 internal。
 
@@ -94,14 +94,14 @@ format: ordinary
 
 - [递归系统二 spec 已批准可实施](<project_grill_spec_approved_start_impl/INDEX.md>) — 改节点模型/codec 时：2026\-10\-06 recursive\-system\-two\-entries spec 与 ADR 0029 已获用户批准；按实施计划落地，系统一孩子只进 README entries。
 
-- [虚拟超节点与 \-\-super flag](<project_grill_virtual_super_node_super_flag/INDEX.md>) — 改遍历根或 CLI scope 时：默认 scope/AGENTS.md；显式 \-\-super 启用 SuperAgentsNode（继承 AgentsNode，不落盘）；勿用 VirtualSuperNode/virtual\-root。
+- [虚拟超节点与 @external\-target 取值](<project_grill_virtual_super_node_super_flag/INDEX.md>) — 改遍历根或 CLI scope 时：默认 scope/AGENTS.md；显式 @external\-target 启用 SuperAgentsNode（实现类，继承 AgentsNode，不落盘）；勿用 VirtualSuperNode/virtual\-root。
 
-- [SuperAgentsNode 继承 AgentsNode](<project_grill_super_agents_node_extends_agents/INDEX.md>) — 改虚拟超节点实现时：类名 SuperAgentsNode，继承 AgentsNode；flag 仍 \-\-super；勿用 VirtualSuperNode。
+- [SuperAgentsNode 继承 AgentsNode](<project_grill_super_agents_node_extends_agents/INDEX.md>) — 改虚拟超节点实现时：类名 SuperAgentsNode，继承 AgentsNode；启用取值仍 @external\-target；勿用 VirtualSuperNode。
 
 - [traverse 默认走全部 children](<project_grill_traverse_default_all_children/INDEX.md>) — 改 operations/traverse 或依赖其默认的调用方时：默认展开 local∪descendants；本层\-only 用显式 localOnly；不再接受 includeDescendants；includeHarness 仍默认 false。
 
 - [Task Project 组织清单用 README](<project_task_project_readme_org_lists/INDEX.md>) — 改 Task Project / 看板列表或 physicalParent 时：Task Project 与看板项目列表用 README\+edges\-entries；新项目默认 README 种子，勿伪造 AGENTS；任务叶子的物理父是项目 README。
-- [层 AGENTS 挂材料 README，list 顺着 children](<project_list_all_forest/INDEX.md>) — 改 tasks 登记、根 AGENTS 或 list 时：层入口挂材料 README（尤其 .edges/tasks/README.md），条目留在 edges\-entries。类型目录空 AGENTS 桩删除。不另写 walker。\-\-super 仍只接 scope 目录。
+- [层 AGENTS 挂材料 README，list 顺着 children](<project_list_all_forest/INDEX.md>) — 改 tasks 登记、根 AGENTS 或 list 时：层入口挂材料 README（尤其 .edges/tasks/README.md），条目留在 edges\-entries。类型目录空 AGENTS 桩删除。不另写 walker。@external\-target 仍只接 scope 根。
 - [各模块 init 只创建本模块的材料](<project_init_module_boundary/INDEX.md>) — 改 edges init 或域 init 时：各模块只初始化自己；无参默认集含 tasks 和 routines。见 ADR 0055。
 - [个人仓是长期主干，系统往外拆](<project_personal_repo_is_trunk/INDEX.md>) — 原公开仓改名为用户的个人大脑仓，作个人主干长期保留；系统拆成新仓，不再 archive
 - [new\_note 收成 packages/cli/edges，MCP 保留](<project_cli_from_mcp/INDEX.md>) — 改 note ingest、new\-note MCP 或 cli 时：本地 agent 走仓库根 packages/cli/ 的 edges notes；git 在 CLI 的 TS 模块；MCP 子进程调 edges notes；鉴权 flag 留在 notes create 上；JSON stdout。不要在仓库根另建 clis/，也不要放回已删除的 extensions/。

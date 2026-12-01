@@ -8,7 +8,7 @@ metadata:
   edges-type: project
   edges-username: VirusPC
   edges-email: cheng.peng.helloworld@gmail.com
-  edges-updated-at: '2026-10-26T00:41:15+08:00'
+  edges-updated-at: '2026-12-01T22:31:41+08:00'
 ---
 
 routines 是从公开 brain 现有实践提炼出的 Edges 定义记录模块。仓库是外部平台接入时的依据，平台每次运行前读取仓库 Skill；实际触发、启停和执行属于接入平台，Edges 本轮不实现调度器。
@@ -17,7 +17,7 @@ routines 是从公开 brain 现有实践提炼出的 Edges 定义记录模块。
 
 **How to apply:**
 
-- 已确认：日复盘首例；routine 定义默认位于当前 scope 的 `.edges/routines/<name>/`，沿用既有 scope/super 体系；不加 Project 分组。
+- 已确认：日复盘首例；routine 定义默认位于当前 scope 的 `.edges/routines/<name>/`，沿用既有 scope/@external-target 体系；不加 Project 分组。
 - 已确认 Q4：仓库记录是接入依据。Agent 按记录配置平台；修改日程后须另行更新平台，文件修改本身不表示已同步。
 - 已确认 Q5：`INDEX.md` 承接原 `schedule.md` 的日程及 Skill 引用，不保留两份日程真源。执行内容仍是 Skill，可在同目录或引用别处；同目录文件共享目录移动/删除生命周期。
 - 已确认 Q6：平台每次运行前读取仓库中的 Skill，不以接入时复制的完整提示词作为日常维护真源。第三轮已确认：默认读仓库默认分支最新内容，允许指定分支、tag 或 commit；读不到 Skill 时停止本次并报告，不静默使用旧副本。
