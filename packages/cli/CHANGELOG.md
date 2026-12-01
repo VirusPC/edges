@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-01
+
 ### 目录选择
 
 - **`--scope` 用保留值 `@external-target` 指定「目标在仓库之外」，不再把 `--super` 当第二个旋钮。** `--scope` 现在只有两种取值：目录路径（材料在 `<目录>/.edges`），或保留值 `@external-target`（当前 Git 仓库根就是材料根，相当于原来对仓根开 `--super`）；从别处操作那个 harness 仓库时写 `--scope <路径>/@external-target`，路径部分必须是已存在的目录。`EDGES_SCOPE` 接受同样的写法。材料面没有默认：即使仓库已经按外部目标初始化过，只写目录路径就仍按 `<目录>/.edges` 处理，保留值每次都要显式写出。见 ADR 0064。
@@ -13,7 +15,7 @@
 
 ### 随包技能
 
-- **包内 `edges` 升到 0.6.2、`edges-onboarding` 升到 0.7.5。** 「关键参数」按 ADR 0064 重写：`--scope`（含 `@external-target` 与 `<路径>/@external-target`）是最关键的通用参数，`--super` 降为废弃别名并写清三条对应关系；创建独立仓的正统命令改为 `edges --scope <仓库目录>/@external-target init -- -y`。
+- **包内 `edges` 升到 0.6.3、`edges-onboarding` 升到 0.7.6。** 「关键参数」按 ADR 0064 重写：只讲 `--scope`，取值只有两种形态——目录路径（材料在 `<目录>/.edges`）或保留值 `@external-target`（材料根是仓库根），从别处操作那个 harness 仓库时写 `--scope <路径>/@external-target`——不再提 `--super`；「先确定 Harness目标，再操作对应材料根」一句置于 `edges` skill 正文首行加粗。创建独立仓的正统命令改为 `edges --scope <仓库目录>/@external-target init -- -y`。
 
 ## [0.8.0] - 2026-12-01
 
