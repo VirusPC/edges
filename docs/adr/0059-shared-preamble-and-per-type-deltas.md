@@ -8,7 +8,7 @@ status: accepted
 
 **Status:** accepted（已实现）
 
-**Amended by** [ADR 0062](0062-hard-constraint-parent-and-module-bullets.md)（排版改为一条总约束加模块子条目；共性检索句移出总约束，交给 `edges` skill。沉淀规则不改。本 ADR 所载官方种子原文不再是排版和检索句的现行约定）
+**Amended by** [ADR 0062](0062-hard-constraint-parent-and-module-bullets.md)（排版改为一条总约束加模块子条目；共性检索句移出总约束，交给 `edges` skill。沉淀改为总约束写默认规则、子条目只写例外；第 5 点里「特殊点只写该类型何时沉淀」不再适用。本 ADR 所载官方种子原文不再是排版、检索句和沉淀时机的现行约定）
 
 **Amends:** [ADR 0057](0057-per-type-retrieval-and-capture-timing.md)、[ADR 0058](0058-module-naming-and-capture-initiation.md)
 

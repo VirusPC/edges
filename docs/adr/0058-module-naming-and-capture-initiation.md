@@ -10,7 +10,7 @@ status: accepted
 
 **Amended by** [ADR 0059](0059-shared-preamble-and-per-type-deltas.md)（种子片段的结构由 0059 取代：0058 的六段原文不再是官方种子，但 0058 第 1–5 点决定仍然有效）
 
-**Amended by** [ADR 0062](0062-hard-constraint-parent-and-module-bullets.md)（硬约束正文不再点名 `edges <模块>`，怎么查交给 `edges` skill；第 2 点对硬约束文本不再适用。第 1、3、4、5 点仍然有效。硬约束里的模块名用英文标准术语）
+**Amended by** [ADR 0062](0062-hard-constraint-parent-and-module-bullets.md)（硬约束正文不再点名 `edges <模块>`，怎么查交给 `edges` skill；第 2 点对硬约束文本不再适用。第 3、4 点的实质收进总约束默认沉淀规则，子条目不再逐类重复。第 1、5 点仍然有效。硬约束里的模块名用英文标准术语）
 
 **Amends:** [ADR 0057](0057-per-type-retrieval-and-capture-timing.md)
 
