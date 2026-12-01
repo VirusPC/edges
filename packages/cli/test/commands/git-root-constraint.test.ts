@@ -111,8 +111,8 @@ test("edges init at a git root writes the isolation constraint once", async (t) 
   git(root, ["init", "-b", "main"]);
   const agents = await initNotes(root);
   assertIsolation(agents);
-  assert.match(agents, /材料放在本层/);
-  assert.match(agents, /话题可能已经有笔记时先查/);
+  assert.match(agents, /添加harness 能力/);
+  assert.match(agents, /用户主动记录的长文/);
   assert.doesNotMatch(agents, /\$edges-memory-ask/);
   assert.equal(await initNotes(root), agents);
 });
@@ -149,8 +149,8 @@ test("refreshing an existing git-root AGENTS.md does not add the isolation line"
   await writeFile(path.join(root, "AGENTS.md"), before);
   const agents = await initNotes(root);
   assertNoIsolation(agents);
-  assert.match(agents, /材料放在本层/);
-  assert.match(agents, /话题可能已经有笔记时先查/);
+  assert.match(agents, /添加harness 能力/);
+  assert.match(agents, /用户主动记录的长文/);
   assert.doesNotMatch(agents, /\$edges-memory-ask/);
 });
 
@@ -170,8 +170,8 @@ test("an existing git-root AGENTS.md that lacks a constraints block does not rec
   );
   const agents = await initNotes(root);
   assertNoIsolation(agents);
-  assert.match(agents, /材料放在本层/);
-  assert.match(agents, /话题可能已经有笔记时先查/);
+  assert.match(agents, /添加harness 能力/);
+  assert.match(agents, /用户主动记录的长文/);
 });
 
 test("init --super on a git root keeps one isolation line and one independent-harness line", async (t) => {

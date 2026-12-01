@@ -6,7 +6,7 @@ status: accepted
 
 2026-12-01 用户确认第一轮 grill 的结构，并在第二轮逐字改定官方文案。本 ADR 修订硬约束官方片段的排版、模块清单与顺序、总约束开句、「怎么查」写在哪里，以及沉淀在官方片段里怎么写。下面「官方种子」是定稿全文，须逐字采用，包括原有空格和标点。它取代本 ADR 此前写入的用途句原文，以及「总约束写默认沉淀规则、子条目只写例外」的沉淀写法。
 
-**Status:** accepted（文案已定；尚未实现）
+**Status:** accepted（已实现）
 
 **Amends:** [ADR 0057](0057-per-type-retrieval-and-capture-timing.md)、[ADR 0058](0058-module-naming-and-capture-initiation.md)、[ADR 0059](0059-shared-preamble-and-per-type-deltas.md)
 
@@ -54,5 +54,5 @@ Edges可以为仓库里的任意目录，添加harness 能力，积累可复用�
 - 硬约束不再写逐层查、本轮查过不重复，也不再按类型点名 `edges <模块>`。查询写法以定稿中的「先根据 `edges` skill 查询相关材料和约束」为准。
 - 官方硬约束片段不再按类型规定沉淀时机，也不再写默认落盘规则和例外。
 - `compose` 可以出现在硬约束子条目里，但术语上仍不算官方材料类型。
-- 定位用的 `<!-- edges-seed:xxx -->` 不再出现在正文。CLI 如何在不夹正文注释的前提下刷新官方片段，留待实现时决定，并补进本 ADR。
-- 尚未实现。
+- 定位用的 `<!-- edges-seed:xxx -->` 不再出现在正文。CLI 用总约束与子条目的官方原文识别并刷新官方片段（见下条）。
+- 已实现（2026-12-01）：官方片段刷新为嵌套列表，识别靠总约束官方原文和 `  - <id>：` 子条目原文，不再在正文插入 `<!-- edges-seed:xxx -->`；区块仍由 `<!-- edges-constraints:start/end -->` 包围。落点：总约束、compose 子条目与旧官方句在 `packages/cli/src/domain/config/constraint-seeds.ts`，六类子条目与顺序在 `packages/cli/src/domain/config/material-types.ts`，嵌套列表的生成、按原文刷新与旧 seed 分段格式迁移在 `AgentsNode.refreshConstraintSeeds`，compose 子条目由 init service 按本层 compose/README 登记判定。
