@@ -2,7 +2,7 @@
 name: edges
 description: >-
   Edges 可以为仓库里的任意目录添加 harness 能力，积累可复用经验并约束项目演进。内容包括 memory、skills、notes、tasks、routines、projects、compose。用户提问时、agent 动手前，先根据本 skill 查询相关材料和约束，再进行回复和行动；需要沉淀时也加载本 skill。对目录做 edges init、挂外部仓库、备份或恢复本机用户记忆，以及整理对话、边学边记或把对话整理成任务时，同样加载本 skill。
-version: 0.6.0
+version: 0.6.1
 ---
 
 # edges
@@ -34,7 +34,10 @@ edges --scope <目录> <module> create ...
 edges --scope <目录> <module> update <目标> ...
 edges --scope <目录> <module> delete <目标>
 edges --scope <目录> --project <Project相对路径> <module> create ...
+edges --scope <目录> --super <module> list
 ```
+
+`--super` 的材料根是 `<scope>/`，不是 `<scope>/.edges/`。
 
 - 索引刷新通常随 CLI 写入完成，不新造刷新索引命令。需要显式刷新时以 `edges <module> --help` 为准。
 - stdout 只有 JSON；诊断在 stderr；只解析 stdout。

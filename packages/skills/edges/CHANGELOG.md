@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-01
+
+### Changed
+
+- **模块通用操作的命令例子里补了 `--super` 示例。** 紧跟现有 `--project` 例子之后，注明材料根是 `<scope>/`，不是 `<scope>/.edges/`。
+
 ## [0.6.0] - 2026-12-01
 
 ### Changed
