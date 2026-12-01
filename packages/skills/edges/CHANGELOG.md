@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-01
+
+### Changed
+
+- **「关键参数」按 ADR 0064 重写：`--scope` 是最关键的通用参数，`--super` 降为废弃别名。** `--scope` 提到最前并讲细：取值是目录路径（材料在 `<目录>/.edges`）或保留值 `@external-target`（整仓即材料根，从别处写 `<路径>/@external-target`），没有默认材料面，每次必须显式写出。`--super` 标明废弃，写清三条对应关系：`--super` ≡ `--scope @external-target`；`--scope <路径> --super` ≡ `--scope <路径>/@external-target`；与保留值同写是冗余不报错。模块通用操作开头改为先确定 Harness目标再操作对应材料根，命令例子改成新写法并保留一行别名对照。
+- **补「当前 scope 下被 compose 的仓只查不写」。** 查询仍可检索被组合仓库作参考；create / update / delete / remember 不得写进这些 checkout，要写先把 `--scope` 显式改到那个对象。
+- **独立仓引导句同步新接口。** `edges init --scope @external-target` 在 `AGENTS.md` 硬约束写的是「这是独立 edges harness 仓库，管理本仓须显式使用 `--scope @external-target`」，不再出现「优先考虑加 `--super`」。
+
 ## [0.6.1] - 2026-12-01
 
 ### Changed

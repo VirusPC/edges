@@ -8,7 +8,9 @@ status: accepted
 
 **Status:** accepted（已实现）
 
-**Related:** [ADR 0062](0062-hard-constraint-parent-and-module-bullets.md)、[ADR 0051](0051-bundled-skills-single-entry.md)、[ADR 0054](0054-three-entries-and-six-material-types.md)、[ADR 0061](0061-controlled-self-evolution-v1-capture-and-outlet.md)
+**Related:** [ADR 0062](0062-hard-constraint-parent-and-module-bullets.md)、[ADR 0051](0051-bundled-skills-single-entry.md)、[ADR 0054](0054-three-entries-and-six-material-types.md)、[ADR 0061](0061-controlled-self-evolution-v1-capture-and-outlet.md)、[ADR 0064](0064-scope-external-target-replaces-super.md)
+
+> 交叉引用（2026-12-01）：接口正统已由 [ADR 0064](0064-scope-external-target-replaces-super.md) 改为 `--scope` / `@external-target` 指定 Harness目标，skill 的「关键参数」已按 0064 调整（`--scope` 最前最细），`--super` 改为标明废弃的暂时同义别名。本 ADR 的四节结构与 description 定稿不变；下文 Decision 第 4 条中「`--super` 放在最前面、讲得最细」及 init 提示句的引述是当时的定稿记录，现行口径以 ADR 0064 为准。
 
 ## Decision
 

@@ -40,9 +40,9 @@ Grouped stdout is { status, command, groupBy, groups }. Items may include option
 
 EXAMPLES
   edges --scope <directory> tasks list
-  edges --scope <directory> --super tasks list
+  edges --scope <directory>/@external-target tasks list
   edges --scope <directory> --all tasks list
-  edges --scope <directory> --super --all tasks list
+  edges --scope <directory>/@external-target --all tasks list
   edges tasks list --status in_progress
   edges tasks list --sort priority
   edges tasks list --group-by project --format json
@@ -127,7 +127,7 @@ async function collectTasks(scopeDir: string, mode: MaterialReach) {
   if (!mode.project && !mode.all && !mode.super && !fs.existsSync(scopeEntry)) {
     if (tasksBoardReadmeExists(scopeDir))
       return (await listTaskNodes(subjectTaskBoard(scopeDir))).map(node => taskItem(node, scopeDir));
-    throw new Error(`Missing scope entry: ${scopeEntry}. Add AGENTS.md or pass --super.`);
+    throw new Error(`Missing scope entry: ${scopeEntry}. Add AGENTS.md or pass --scope @external-target (--super is a deprecated alias).`);
   }
   const service = new NodeService({ managedRoot: managed });
   const nodes = await queryMaterialNodes(scopeDir, service, ["task"], mode);

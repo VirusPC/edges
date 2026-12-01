@@ -232,7 +232,7 @@ export class NodeService {
         : await service.#read(entry, contentRoot ? undefined : AgentsNode, false, false);
       if (!root)
         throw new Error(
-          `Missing scope entry: ${entry}. Add AGENTS.md or pass --super to traverse the content face (README) as a virtual system.`,
+          `Missing scope entry: ${entry}. Add AGENTS.md or pass --scope @external-target to traverse the content face (README) as a virtual system (--super is a deprecated alias).`,
         );
       // resolve and load are sequential; carry this edge's policy into its one load.
       const scopeDir = options.scopeDir ?? service.managedRoot;

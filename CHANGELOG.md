@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 材料目录
 
+- **指定 Harness目标只剩 `--scope` 一个旋钮。** 取值是目录路径（材料在 `<目录>/.edges`）或保留值 `@external-target`（当前 Git 仓库根即材料根；从别处写 `--scope <路径>/@external-target`），没有默认材料面，保留值每次显式写出。`--super` 改为暂时同义的废弃别名：`--super` ≡ `--scope @external-target`，`--scope <目录> --super` ≡ `--scope <目录>/@external-target`。当前 scope 下被 compose 进来的仓库只查不写，要写先把 `--scope` 改到那个对象；被组合仓本身不锁只读。独立仓引导句同步改为「管理本仓须显式使用 --scope @external-target」，旧官方句再次 init 时替换且不重复。见 [ADR 0064](docs/adr/0064-scope-external-target-replaces-super.md)。
 - **`--super` 是整仓材料面。** notes、tasks、routines、skills、memory、compose 以及 `edges init` 都跟着它走：材料在 `<scope>/<module>/`，`--project <P>` 只查 `<scope>/projects/<P>`，不回退到 `.edges/projects`。不带 `--super` 时仍全部在 `.edges/`。`edges init --super` 还会在 AGENTS.md 硬约束里写一次「这是独立 edges harness 仓库，调用 edges cli 时优先考虑加 --super 参数」，不覆盖其他约束。`edges --super compose add` 省略路径时，把仓库检出到 `<scope>/<name>`，登记在 `<scope>/compose/README.md`。
 - **笔记和项目跟其他模块用同一套目录规则：** `edges notes create` 与 `edges projects create` 默认写入所选目录的 `.edges/`，显式使用 `--super` 才写 scope 直属目录；读取、更新、删除与列表同步使用这一选择。`edges notes init` 与 `edges projects init` 只准备 `.edges/` 下接收叶子的组织清单。这是尚未发布到 npm 的破坏性行为变化：已有内容不会自动迁移，继续操作旧的根目录笔记和项目时须加 `--super`。详见 [CLI 作用域说明](packages/cli/README.md#先确定内容归属)。
 - **材料目录改叫 `.edges`：** 每个作用域的材料目录从 `.harness` 改为 `.edges`。层入口标记改为 `edges` 与 `edges-*`（硬约束、本层、下层、Compose）。旧目录和旧标记不再识别。见 [ADR 0047](docs/adr/0047-rename-harness-directory-to-edges.md) 与 [迁移说明](docs/migrations/2026-10-27-rename-harness-to-edges.md)。此后不再为改名调整这份布局。

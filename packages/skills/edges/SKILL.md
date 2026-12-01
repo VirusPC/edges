@@ -2,7 +2,7 @@
 name: edges
 description: >-
   Edges 可以为仓库里的任意目录添加 harness 能力，积累可复用经验并约束项目演进。内容包括 memory、skills、notes、tasks、routines、projects、compose。用户提问时、agent 动手前，先根据本 skill 查询相关材料和约束，再进行回复和行动；需要沉淀时也加载本 skill。对目录做 edges init、挂外部仓库、备份或恢复本机用户记忆，以及整理对话、边学边记或把对话整理成任务时，同样加载本 skill。
-version: 0.6.1
+version: 0.6.2
 ---
 
 # edges
@@ -25,6 +25,8 @@ edges harness 主要有以下几类内容组成：
 
 人和有 shell 的 Agent 共用 `edges` CLI；落盘在 CLI 的 NodeService 里；能力面是 CLI、Skill、MCP 三者并列。
 
+先确定 Harness目标，再操作对应材料根：Harness目标由 `--scope` 指定，目标在仓库之外时用保留值 `@external-target`。
+
 五个动词同一套写法：list / get / create / update / delete。`<module>` 包括 memory、skills、notes、tasks、routines、projects、compose 等。
 
 ```bash
@@ -34,10 +36,11 @@ edges --scope <目录> <module> create ...
 edges --scope <目录> <module> update <目标> ...
 edges --scope <目录> <module> delete <目标>
 edges --scope <目录> --project <Project相对路径> <module> create ...
-edges --scope <目录> --super <module> list
+edges --scope @external-target <module> list
+edges --scope <仓路径>/@external-target <module> list
 ```
 
-`--super` 的材料根是 `<scope>/`，不是 `<scope>/.edges/`。
+`@external-target` 的材料根是 `<scope>/`，不是 `<scope>/.edges/`。`--scope <目录> --super` 是它的废弃别名写法，见「关键参数」。
 
 - 索引刷新通常随 CLI 写入完成，不新造刷新索引命令。需要显式刷新时以 `edges <module> --help` 为准。
 - stdout 只有 JSON；诊断在 stderr；只解析 stdout。
@@ -48,27 +51,36 @@ edges --scope <目录> --super <module> list
 
 ### 关键参数
 
-#### `--super`
-
-`--super` 把材料面从默认的 `<scope>/.edges/` 换到当前 scope 的根目录 `<scope>/`。独立 edges harness 仓库、或要把材料直接放在仓根而不是 `.edges/` 下时使用它。`list --super` 还会换成当前 scope 的运行时 Super 入口，挂载 scope 直属材料并递归展开登记组成。
-
-对登记表和 checkout 路径的影响：
-
-- 未选 Project 时，模块目录在 `<scope>/<module>/`。compose 的登记表是 `<scope>/compose/README.md`，缺省 checkout 路径是 `<scope>/<name>`。不带 `--super` 时，登记表在 `<scope>/.edges/compose/README.md`，缺省 checkout 在 `<scope>/.edges/compose/<name>`。
-- `--project` 的查找根改到 `<scope>/projects`（不带 `--super` 时是 `<scope>/.edges/projects`）。
-- 选定 Project 之后，以该 Project 的组成入口和材料根为准：材料留在 `P/<module>/`，compose 的登记表是 `P/compose/README.md`，缺省 checkout 是 `P/compose/<name>`，并登记回 `P/INDEX.md`。不要靠改 scope 去模拟 `.edges` 或某个 Project 的归属。
-- `edges init --super` 初始化这套根目录材料，并在 `AGENTS.md` 硬约束里写一次：这是独立 edges harness 仓库，调用 edges cli 时优先考虑加 `--super` 参数。不带 `--super` 的 init 仍只写 `<scope>/.edges`，不加这句。
-- 旧根目录材料不会自动搬迁；要继续操作已经放在仓根的材料，须显式加 `--super`。
-
-notes、projects、tasks、skills、routines、memory、compose 的读写都跟随 `--super`。
-
 #### `--scope`
 
-`--scope`（或已设置的 `EDGES_SCOPE`）先定工作目录，是后续材料面和 Project 选择的基准。先定 scope，再决定要不要加 `--super`，再按内容归属选择已有 Project。不要把 scope 改成 `.edges` 或某个 Project 路径来模拟归属。创建、检索和后续读写保持同一选择，使用 CLI 返回的路径。
+`--scope`（或已设置的 `EDGES_SCOPE`）指定本次操作的 Harness目标，是最关键的通用参数。先定 Harness目标，再决定要不要选 Project；创建、检索和后续读写保持同一选择，使用 CLI 返回的路径。取值只有两种形态：
+
+- **目录路径**（相对 cwd 或绝对路径）：目标是该目录，材料在 `<目录>/.edges`。即使该仓库曾按外部目标初始化、仓根已有材料，只要没写保留值，也按普通目录 scope 处理——没有默认材料面。
+- **保留值 `@external-target`**：Harness目标在仓库之外，整个仓库就是围绕该目标的 harness，材料根是仓库根（模块目录 `<仓>/<module>/`），具体目标由该仓 README 说明。即使已经在这类仓库里，每次也必须显式写出，不靠仓内标记省略。从别处操作那个 harness 仓库时写 `<路径>/@external-target`，`<路径>` 相对 cwd 或绝对路径，必须指向已存在的目录。
+
+`@external-target` 下 traverse 以当前 scope 的运行时 Super 入口（SuperAgentsNode）挂载 scope 直属材料并递归展开登记组成。对登记表和 checkout 路径的影响：
+
+- 目录 scope 时，模块目录在 `<scope>/.edges/<module>/`，compose 登记表是 `<scope>/.edges/compose/README.md`，缺省 checkout 在 `<scope>/.edges/compose/<name>`；`@external-target` 时，模块目录在 `<scope>/<module>/`，登记表在 `<scope>/compose/README.md`，缺省 checkout 在 `<scope>/<name>`。
+- `--project` 的查找根随之是 `<scope>/.edges/projects` 或 `<scope>/projects`。
+- 选定 Project 之后，以该 Project 的组成入口和材料根为准：材料留在 `P/<module>/`，compose 的登记表是 `P/compose/README.md`，缺省 checkout 是 `P/compose/<name>`，并登记回 `P/INDEX.md`。不要靠改 scope 去模拟 `.edges` 或某个 Project 的归属。
+- 官方初始化是 `edges init --scope @external-target`：初始化仓根材料，并在 `AGENTS.md` 硬约束里写一次「这是独立 edges harness 仓库，管理本仓须显式使用 `--scope @external-target`」。普通目录 init 仍只写 `<scope>/.edges`，不加这句。旧根目录材料不会自动搬迁；要继续操作已经放在仓根的材料，须显式用 `@external-target`。
+- 当前 scope 下，被 compose 进来的仓只查不写：list / get / query 仍可把它们当参考检索，create / update / delete / remember 不得写进这些 checkout；要写必须先把 `--scope` 显式改到那个对象（`--scope <该仓路径>` 或 `--scope <该仓路径>/@external-target`），再走普通写入。
+
+notes、projects、tasks、skills、routines、memory、compose 的读写都跟随 `--scope` 选定的材料面。
+
+#### `--super`（废弃别名）
+
+`--super` 是 `@external-target` 的暂时同义写法，帮助里已标明废弃。三条对应关系：
+
+- `edges --super …`（没有 `--scope`，也没有把 `EDGES_SCOPE` 设成目录）≡ `edges --scope @external-target …`
+- `edges --scope <路径> --super …` ≡ `edges --scope <路径>/@external-target …`（`EDGES_SCOPE` 已是目录、只加 `--super` 时同样成立）
+- `--scope @external-target --super` 或 `--scope <路径>/@external-target --super` 是冗余，与不写 `--super` 相同，不报错
+
+旧脚本里的 `--super` 暂时都能跑；新命令和新文档一律用 `--scope` 写法。
 
 #### `--project`
 
-`--project` 选一个已经存在的 Project。它是相对当前材料面 projects 目录的实际路径，例如 `P` 或 `P/projects/Q`：默认相对 `<scope>/.edges/projects`，与 `--super` 同用时相对 `<scope>/projects`。它不创建 Project，也不改变 scope。选定 P 后，材料归入 `P/<module>/`，登记在 `P/INDEX.md`。未选 Project 时，材料留在当前材料面的模块目录。Artifacts 的上传或发布归属不因 `--project` 改变。
+`--project` 选一个已经存在的 Project。它是相对当前材料面 projects 目录的实际路径，例如 `P` 或 `P/projects/Q`：默认相对 `<scope>/.edges/projects`，`@external-target` 时相对 `<scope>/projects`。它不创建 Project，也不改变 scope。选定 P 后，材料归入 `P/<module>/`，登记在 `P/INDEX.md`。未选 Project 时，材料留在当前材料面的模块目录。Artifacts 的上传或发布归属不因 `--project` 改变。
 
 #### `--all`
 

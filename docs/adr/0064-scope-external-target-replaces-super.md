@@ -4,13 +4,13 @@ status: accepted
 
 # scope 保留值 @external-target 取代 --super
 
-2026-12-01。用户在 grill 中确认：指定 Harness目标的接口只保留 `--scope` 一个旋钮，用保留值 `@external-target` 表示「目标在仓库之外」，不再把 `--super` 当作第二个旋钮。本 ADR 是已确认的接口层设计，只定接口与术语，尚未实现 CLI 与 skill 改动。
+2026-12-01。用户在 grill 中确认：指定 Harness目标的接口只保留 `--scope` 一个旋钮，用保留值 `@external-target` 表示「目标在仓库之外」，不再把 `--super` 当作第二个旋钮。本 ADR 是已确认的接口层设计，只定接口与术语；CLI 与 skill 已按本 ADR 落地（见 Consequences）。
 
-**Status:** accepted（尚未实现）
+**Status:** accepted（已实现）
 
 **Amends:** [ADR 0045](0045-compose-checkout-writable.md)（写入策略：仍可不锁只读，但当前 scope 下不经由 compose 写入）、[ADR 0046](0046-content-face-org-list.md)（材料根原先由 scope 路径 + `--super` 布尔切换；新接口改由 `--scope` 的值区分 `<目录>/.edges` 与仓根材料面）
 
-**Related:** [ADR 0035](0035-harness-readme-as-layer-material-index.md)、[ADR 0062](0062-hard-constraint-parent-and-module-bullets.md)、[ADR 0063](0063-edges-skill-official-structure.md)（随包 `edges` skill 仍按 0063 讲解 `--super`；本 ADR 不改 skill，实现阶段再改文案）
+**Related:** [ADR 0035](0035-harness-readme-as-layer-material-index.md)、[ADR 0062](0062-hard-constraint-parent-and-module-bullets.md)、[ADR 0063](0063-edges-skill-official-structure.md)（随包 `edges` skill 已按本 ADR 把「关键参数」改为 `--scope` 最前、`--super` 标废弃；四节结构与 description 定稿仍按 0063）
 
 ## Decision
 
@@ -40,9 +40,9 @@ status: accepted
 
 ## Consequences
 
-- 本 ADR 只定接口与术语：本轮不改 CLI、不改 skill、不合并、不发 npm。现行已安装 CLI 仍是 `--scope <目录> --super`。
+- 本 ADR 只定接口与术语；CLI 与 skill 已按它落地。解析集中在 `packages/cli/src/services/scope.ts`（`parseScopeTarget` / `resolveHarnessTarget`，保留值在任何 `path.resolve` 之前解析），`packages/cli/src/program.ts` 的 preAction 把新接口与 `--super` 别名归一成既有的 `{ scopeDir, super }`，复用 `materialHarnessRoot` 与 `SuperAgentsNode`；「当前 scope 下被组合 checkout 只查不写」由 `packages/cli/src/services/compose/write-guard.ts` 在 CLI 写入口与 `openNodeSession` 的 `assertWrite` 两处执行。独立仓引导句在 `packages/cli/src/services/memory/agents.ts` 换成新官方句，旧官方句在再次 init 时精确替换、不重复。随包 `edges` skill 升到 0.6.2、`edges-onboarding` 升到 0.7.5。
 - 从本 ADR 起，文档与术语以 `--scope` / `@external-target` 为正统；`--super` 仅作为暂时同义、标明废弃。
 - 「虚拟超节点 / SuperAgentsNode」仍是运行时节点概念与实现类名，不废这个词。接口上启用这类「目标在仓库之外、整仓即 harness」的方式，改为 `--scope @external-target` 或 `--scope <路径>/@external-target`；`--super` 是暂时别名，不再是第二旋钮。
-- [ADR 0063](0063-edges-skill-official-structure.md) 对 skill「关键参数」把 `--super` 放在最前的规定，在 skill 按本 ADR 改写之前仍然描述现行 skill；实现时再改 skill，本轮不改 `SKILL.md`。
+- [ADR 0063](0063-edges-skill-official-structure.md) 的四节结构与 description 定稿不变；其「关键参数」按本 ADR 调整：`--scope` 最前最细，`--super` 降为废弃别名。
 - 查询范围：scope 为 `@external-target` 时，走该 harness 仓库根上的材料面（对应旧的 `--super` 材料根）；`--all`、`--project` 的既有选择维度仍在，不要把它们与 Harness目标混成一个旋钮。
 - 组合写入：被组合仓不重新锁成只读（ADR 0045 仍然成立）；「只查不写」是当前 scope 下的现行约定，把 scope 改到那个对象即可普通写入。

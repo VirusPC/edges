@@ -39,7 +39,8 @@ async function tree(root: string): Promise<Map<string, string>> {
 test("edges init --help lists tasks with modules this command creates and keeps routines out", async () => {
   const help = await run(["init", "--help"], { env: {} });
   assert.equal(help.exitCode, 0, help.stdout + help.stderr);
-  assert.match(help.stdout, /--super uses <scope>\/<module>\//);
+  assert.match(help.stdout, /--scope @external-target \(or <path>\/@external-target\) uses <scope>\/<module>\//);
+  assert.match(help.stdout, /--super is a deprecated temporary alias/);
   assert.doesNotMatch(help.stdout, /does not read --super/);
   const createdAt = help.stdout.indexOf("CREATED WHEN NO MODULE IS GIVEN");
   const notCreatedAt = help.stdout.indexOf("NOT CREATED HERE");

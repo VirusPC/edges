@@ -111,11 +111,11 @@ edges --scope /absolute/project tasks list
 edges --scope /absolute/project memory doctor
 ```
 
-作用域按 `--scope` → `EDGES_SCOPE` → `EDGES_REPO` → 当前工作目录附近的所属 AGENTS 作用域或 Git 根解析。相对路径基于调用时的 cwd，CLI 的安装目录不是默认内容目录；指定作用域不会自动初始化 Project Memory。
+作用域按 `--scope` → `EDGES_SCOPE` → `EDGES_REPO` → 当前工作目录附近的所属 AGENTS 作用域或 Git 根解析。相对路径基于调用时的 cwd，CLI 的安装目录不是默认内容目录；指定作用域不会自动初始化 Project Memory。`--scope` 指定 Harness目标（ADR 0064）：目录路径的材料在 `<目录>/.edges`；保留值 `@external-target` 表示目标在仓库之外、整仓即材料根（用当前 Git 根），从别处操作写 `<路径>/@external-target`。没有默认材料面，保留值每次必须显式写出。`--super` 是暂时同义的废弃别名：`--super` ≡ `--scope @external-target`，`--scope <目录> --super` ≡ `--scope <目录>/@external-target`。
 
-notes、projects、tasks、skills、routines 共用材料定位规则：默认写入 `<scope>/.edges/` 下的对应模块，显式 `--super` 写入 `<scope>/` 下的对应模块。读取、更新、删除与列表使用同一视角；不会因为 `.edges/` 尚不存在而回退到 scope 直属目录。`--scope` 仍指向被维护的目录，无需为了写维护材料把它改成 `<scope>/.edges`。路径由 [`materialHarnessRoot` / `placedMaterialPath`](src/domain/config/edges-materials.ts) 统一计算，模块服务不另写一套 scope / super 判断。
+notes、projects、tasks、skills、routines 共用材料定位规则：目录型 scope 写入 `<scope>/.edges/` 下的对应模块，`@external-target` 写入 `<scope>/` 下的对应模块。读取、更新、删除与列表使用同一视角；不会因为 `.edges/` 尚不存在而回退到 scope 直属目录。`--scope` 仍指向被维护的目录，无需为了写维护材料把它改成 `<scope>/.edges`。路径由 [`materialHarnessRoot` / `placedMaterialPath`](src/domain/config/edges-materials.ts) 统一计算，模块服务不另写一套 scope / super 判断。
 
-**升级注意：** notes/projects 的默认目录从 scope 直属目录改为 `.edges/`，这是尚未发布到 npm 的破坏性行为变化。已有内容不会自动迁移，也不会被默认操作兼容读取；继续操作旧 `notes/`、`projects/` 内容时显式使用 `--super`。
+**升级注意：** notes/projects 的默认目录从 scope 直属目录改为 `.edges/`，这是尚未发布到 npm 的破坏性行为变化。已有内容不会自动迁移，也不会被默认操作兼容读取；继续操作旧 `notes/`、`projects/` 内容时显式使用 `@external-target`。
 
 Git 操作使用内容实际所属的仓库根。Artifacts 服务安装操作使用 CLI 实现仓库，独立于内容作用域。new-note MCP 未显式配置目标时保存调用方 cwd；显式配置优先，Skill 和 CLI 实现路径仍指向实现仓库。
 
@@ -131,7 +131,7 @@ AGENTS 的本层硬约束、本层记忆、下层索引分别对应 constraints�
 
 ### 查询遵循索引
 
-NodeService.query 按已登记关系遍历，不靠扫描补齐遗漏。默认走全部组成 children（local∪descendants），含 `.edges/compose/README.md`；显式 `localOnly` 走 localChildren；根级 `--exclude` 按模块名跳过；includeHarness 才沿维护关系递归。**traverse 一次走一个系统的 `children`。Compose 子节点是被组合仓库的 `README.md`，并且只到这一层。** 多个系统由 Service 层收集并拼成森林，见[多个系统拼成森林](#多个系统拼成森林)。默认根是 scope 下真 `AGENTS.md`。显式 `--super` 在这个 scope 的上一级建 `SuperAgentsNode`：当前 scope 目录就是该超节点的 `.edges`，材料 README 按 `edges-materials.json` 的 path 直接挂在 scope 下（`tasks/README.md` 即 `<scope>/tasks/README.md`）。scope 自己的 `<scope>/.edges/` 是再下一层维护系统，由真 `AGENTS.md` 进入，超节点不把它再当成材料根。遍历仍当普通 `AgentsNode`，只走 `children`，不从真 AGENTS 并 README 边。详见 [models 设计原则](src/domain/models/README.md#设计原则树与入口)与 [operations 遍历原则](src/domain/operations/README.md#traverse-只走单个系统)。
+NodeService.query 按已登记关系遍历，不靠扫描补齐遗漏。默认走全部组成 children（local∪descendants），含 `.edges/compose/README.md`；显式 `localOnly` 走 localChildren；根级 `--exclude` 按模块名跳过；includeHarness 才沿维护关系递归。**traverse 一次走一个系统的 `children`。Compose 子节点是被组合仓库的 `README.md`，并且只到这一层。** 多个系统由 Service 层收集并拼成森林，见[多个系统拼成森林](#多个系统拼成森林)。默认根是 scope 下真 `AGENTS.md`。显式 `@external-target` 在这个 scope 的上一级建 `SuperAgentsNode`：当前 scope 目录就是该超节点的 `.edges`，材料 README 按 `edges-materials.json` 的 path 直接挂在 scope 下（`tasks/README.md` 即 `<scope>/tasks/README.md`）。scope 自己的 `<scope>/.edges/` 是再下一层维护系统，由真 `AGENTS.md` 进入，超节点不把它再当成材料根。遍历仍当普通 `AgentsNode`，只走 `children`，不从真 AGENTS 并 README 边。详见 [models 设计原则](src/domain/models/README.md#设计原则树与入口)与 [operations 遍历原则](src/domain/operations/README.md#traverse-只走单个系统)。
 
 ### 多个系统拼成森林
 
@@ -144,7 +144,7 @@ NodeService.query 按已登记关系遍历，不靠扫描补齐遗漏。默认�
 超节点的 `children` 只有这一层配置材料，`descendantChildren` 为空。配置里的 path 相对当前 scope；文件不存在就跳过，不扫盘补，也不因 `.edges/README.md` 存在而切换到它。例如 scope 直属只有 `tasks/README.md` 和 `README.md` 两份配置材料时，`children` 就是这两份；`.edges/tasks/README.md` 不会自动成为这个超节点的孩子。
 
 ```text
-edges --scope <仓库根> --super
+edges --scope <仓库根>/@external-target
 
 虚拟超节点
 └── <仓库根>/                         ← 超节点的 .edges
@@ -157,9 +157,9 @@ edges --scope <仓库根> --super
 
 把 `--scope` 指到 `<仓库根>/.edges` 才是下一层：这个目录本身成为超节点的 `.edges`。它的 children 是该目录下存在的 `tasks/README.md`、`memory/feedbacks/README.md`、`memory/projects/README.md`、`memory/references/README.md`、`skills/managed/README.md`、`skills/referenced/README.md`、`projects/README.md`、`notes/README.md`。这不是仓库根那一份名单。评测与观测在 `packages/evaluation/`、`packages/observation/`，不再是 harness 材料。
 
-各目录模块通过 [`queryMaterialNodes`](src/services/node/scope-session.ts) 共用查询范围：默认从真 `AGENTS.md` 读取；`--super` 换成直属材料的虚拟超节点；`--all` 只读，从当前 scope 发现独立系统并走森林；`--super --all` 再加入该 scope 的虚拟超节点。不会给每个独立系统自动加 Super，也不会把 scope 扩大到 Git 根。`--project` 先按当前材料面找 Project：默认 `<scope>/.edges/projects`，`--super` 时 `<scope>/projects`，两条路径互不回退。找到 P 之后，以 P 的 INDEX 组成作为入口，材料仍在 `P/<module>`；`--all` 仅追加该 Project 子树内的独立系统。
+各目录模块通过 [`queryMaterialNodes`](src/services/node/scope-session.ts) 共用查询范围：默认从真 `AGENTS.md` 读取；`@external-target` 换成直属材料的虚拟超节点；`--all` 只读，从当前 scope 发现独立系统并走森林；`@external-target --all` 再加入该 scope 的虚拟超节点。不会给每个独立系统自动加 Super，也不会把 scope 扩大到 Git 根。`--project` 先按当前材料面找 Project：默认 `<scope>/.edges/projects`，`@external-target` 时 `<scope>/projects`，两条路径互不回退。找到 P 之后，以 P 的 INDEX 组成作为入口，材料仍在 `P/<module>`；`--all` 仅追加该 Project 子树内的独立系统。
 
-再往下走的是这两个 README 自己的 `edges-entries-*`，不是超节点的另一组孩子。`--super tasks list` 只留下这条链上的 Task。
+再往下走的是这两个 README 自己的 `edges-entries-*`，不是超节点的另一组孩子。`--scope <仓库根>/@external-target tasks list` 只留下这条链上的 Task。
 
 ```ts
 const pending = service.query(scope, { types: ["task"] })
@@ -193,7 +193,7 @@ query 最初只加载入口快照。对查询结果执行目录 move/destroy 前
 
 Project 保留 `INDEX.md` 正文，并用显式 `edges-entries-*` 登记直属模块。读写共用 HarnessMaterial 配置和 [`resolveProjectSelection`](src/services/projects/selection.ts)。`--project` 要求现有 Project 的相对路径，拒绝绝对路径、越界、符号链接和非 Project 入口。它与 `--target-dir` / `--repo-dir` 冲突；先用 `--scope` 选择维护对象。
 
-`--project <P>` 相对当前材料面的 projects 目录：默认 `<scope>/.edges/projects`，显式 `--super` 时 `<scope>/projects`。同一相对路径不会从另一面补找。解析到 P 之后，材料根是 P 本身，不再改写到 scope 直属目录。`--all` 只读，在所选 Project 子树内追加发现独立系统；普通查询沿已登记的组成关系递归。省略 Project 时，`--super` 选择 scope 直属材料。`tasks update --to-project` 与 `--to-default` 跟随同一次选择的材料面。Artifacts 和 Evaluation 服务没有新增本地材料目录。非空 Project 删除必须显式 `projects delete <path> --recursive`，包括未登记的用户资源。
+`--project <P>` 相对当前材料面的 projects 目录：默认 `<scope>/.edges/projects`，`@external-target` 材料面时 `<scope>/projects`。同一相对路径不会从另一面补找。解析到 P 之后，材料根是 P 本身，不再改写到 scope 直属目录。`--all` 只读，在所选 Project 子树内追加发现独立系统；普通查询沿已登记的组成关系递归。省略 Project 时，`@external-target` 选择 scope 直属材料。`tasks update --to-project` 与 `--to-default` 跟随同一次选择的材料面。Artifacts 和 Evaluation 服务没有新增本地材料目录。非空 Project 删除必须显式 `projects delete <path> --recursive`，包括未登记的用户资源。
 
 ## 命令
 
@@ -201,16 +201,16 @@ commands 的目录对应命令树：一个文件注册一个命令节点，同�
 
 ### 任务：tasks
 
-主体系统由 `--scope` 决定。一般任务写在 `<scope>/.edges/tasks`，没有 `_default` 层。全局 `--project <P>` 以当前材料面的 projects 目录为根：默认 `<scope>/.edges/projects`，`--super` 时 `<scope>/projects`。任务写在 `P/tasks`；嵌套目录如 `P/projects/Q`。省略 Project 时，`--super` 把主体换成该 scope 上的虚拟系统一，它的 harness 就是这个 scope 目录，任务写在 `<scope>/tasks`。`--all` 从当前 scope 走森林。最全的一次查询是 `--scope <仓库根> --super --all`。
+主体系统由 `--scope` 决定。一般任务写在 `<scope>/.edges/tasks`，没有 `_default` 层。全局 `--project <P>` 以当前材料面的 projects 目录为根：默认 `<scope>/.edges/projects`，`@external-target` 时 `<scope>/projects`。任务写在 `P/tasks`；嵌套目录如 `P/projects/Q`。省略 Project 时，`@external-target` 把主体换成该 scope 上的虚拟系统一，它的 harness 就是这个 scope 目录，任务写在 `<scope>/tasks`。`--all` 从当前 scope 走森林。最全的一次查询是 `--scope <仓库根>/@external-target --all`。
 
 ```bash
 edges --scope <directory> tasks list
 edges --scope <directory> --all tasks list --status todo --priority high --sort priority
 edges --scope <directory> --all tasks list --group-by project
-edges --scope <directory> --super tasks list
+edges --scope <directory>/@external-target tasks list
 edges --scope <directory> tasks create --title "修复构建"
 edges --scope <directory> --project <P> tasks create --title "主题内工作"
-edges --scope <directory> --super --project <P> notes create --title "直属主题笔记"
+edges --scope <directory>/@external-target --project <P> notes create --title "直属主题笔记"
 edges --scope <directory> tasks update <stem或路径> --to-project <P>
 edges --scope <directory> --project <P> tasks update <stem或路径> --to-default
 edges tasks get <stem或路径>
@@ -222,7 +222,7 @@ edges tasks review-page --from /tmp/tasks.json --out /tmp/review.html
 
 任务写操作只改文件，不执行 Git；取消使用 `status cancelled`，`delete` 只返回取消操作提示，不删除文件。任务以 `tasks/<status>/<stem>/INDEX.md` 存储，并带 `.<stem>.log.md`；状态或项目变化移动整个目录。
 
-`edges --scope <目录> --super tasks list` 在该 scope 上建超节点，列出从材料 README 能走到的任务，范围不改去 Git 根。`edges --scope <目录> --all tasks list` 从该 scope 走森林，不另跳 Git 根。未登记的看板不会因物理存在而自动出现。
+`edges --scope <目录>/@external-target tasks list` 在该 scope 上建超节点，列出从材料 README 能走到的任务，范围不改去 Git 根。`edges --scope <目录> --all tasks list` 从该 scope 走森林，不另跳 Git 根。未登记的看板不会因物理存在而自动出现。
 
 普通任务命令 stdout 为 JSON；runs、run-messages 只读，默认表格，可用 `--output json`。未分组 list 返回 tasks 数组；分组输出是 `{ groupBy, groups: [{ key, items }] }`，先筛选再分组。条目携带 path、project、stem。
 
@@ -252,7 +252,7 @@ edges memory restore --repo-dir /absolute/project --archive /private/archive.tar
 
 新作用域的 `edges memory init` 未选择类型时只返回推荐项，不创建 notes、projects、skills 或 tasks 的材料。无参 `edges init` 的默认集包含 skills。`edges skills init` 既写 skill 类型索引，也把包内 skill 装进当前项目：安装步骤是固定的 `skills@1.7.2`，只额外传入包内 skills 目录和 `--skill '*'`，`--` 之后的 token 原样转交。`skills@1.7.2` 在探测到自己跑在 agent 里时会非交互，并只装给那个 agent；没有探测到、stdin 又不是 TTY 时，不带 `-y` 会退出 1。非交互且保留自动探测时用 `edges init -- -y`（当前项目；`-g` 才装到用户目录，`-y` 跳过确认；本机没有已安装 agent 时它会装给全部 agent）。指定某一个则用 `edges init -- -y --agent claude-code`（不加 `-g` 时写当前项目的 `.claude/skills`）。`--` 只在 `init` 和 `skills init` 上切开；其他命令把 `--` 和后面的 token 原样交给 commander。解析后的模块集合里没有 skills 时，这次 init 不会装，stderr 会列出被忽略的 token。memory 还在等类型选择、因而提前返回时，不因为没装 skills 而报这句。安装失败时进程退出码就是安装器的退出码，stdout 信封是 `{ status: "failed", errorCode: "SKILLS_INSTALL_FAILED", reason, created }`。`created` 是失败前已经写好的相对路径。`errorCode` 与 `VALIDATION_ERROR` 不同；不要用退出码是不是 2 来判断是不是校验错误，安装器自己也可能退出 2。校验错误仍然是退出码 2、`errorCode` 为 `VALIDATION_ERROR`。`edges tasks init` 只写任务看板。remember 不初始化缺失作用域；doctor 默认只诊断。0.3.0 起没有 `edges memory migrate`。旧 `.memory` 会让 `edges init` 失败并返回 `migration-required`；先用 `@viruspc/edges@0.2.7` 完成那次迁移，再按 [迁移说明](../../docs/migrations/2026-10-27-rename-harness-to-edges.md) 把材料目录改成 `.edges`。新建子作用域按路径登记到父级：`AGENTS.md` 在父级 `.edges` 下记入本层，否则记入下层。已经登记的保持原组。`edges memory doctor --apply` 按同一规则补上缺失的父级链接。
 
-不带 `--super` 时，`edges notes init` 与 `edges projects init` 只创建 `<scope>/.edges/notes/README.md`、`<scope>/.edges/projects/README.md`，并登记到 `.edges/README.md`。`edges init --super`（以及 `edges <module> init` 带上根级 `--super`）改为创建 `<scope>/notes/`、`<scope>/projects/`、`<scope>/tasks/`、`<scope>/memory/`、`<scope>/skills/`，组织清单登记在 `<scope>/README.md`。同时在 `AGENTS.md` 的硬约束区块追加一次「这是独立 edges harness 仓库，调用 edges cli 时优先考虑加 --super 参数」；已有这句或用户的其他约束都保留，重复执行不追加第二遍。
+目录型 `--scope` 下，`edges notes init` 与 `edges projects init` 只创建 `<scope>/.edges/notes/README.md`、`<scope>/.edges/projects/README.md`，并登记到 `.edges/README.md`。`edges init --scope @external-target`（以及 `edges <module> init` 带上根级 `@external-target` scope；`--super` 是暂时同义的废弃别名）改为创建 `<scope>/notes/`、`<scope>/projects/`、`<scope>/tasks/`、`<scope>/memory/`、`<scope>/skills/`，组织清单登记在 `<scope>/README.md`。同时在 `AGENTS.md` 的硬约束区块追加一次「这是独立 edges harness 仓库，管理本仓须显式使用 --scope @external-target」；已有这句或用户的其他约束都保留，旧官方句（「优先考虑加 --super」）在再次 init 时被替换成新句，重复执行不追加第二遍。
 
 用户记忆 restore 默认拒绝覆盖，明确使用 --force 才整份替换，失败时回滚。备份和恢复接受未压缩或 gzip tar，解包上限 256 MiB、10,000 文件，拒绝硬链接；中断后若报告 `.private-user-memory-*/previous`，应保留恢复副本。模板随包复制到 dist，运行不依赖相邻 Skill 源码或 Python。
 
@@ -265,11 +265,11 @@ edges --scope /absolute/project notes create --title "Design note" --body "正�
 edges --scope /absolute/project notes get .edges/notes/2026-10-08--design-note/INDEX.md
 edges --scope /absolute/project notes update .edges/notes/2026-10-08--design-note/INDEX.md --body "更新后的正文。"
 edges --scope /absolute/project notes delete .edges/notes/2026-10-08--design-note/INDEX.md
-edges --scope /absolute/project --super notes create --title "Reading note" --body "正文。"
-edges --scope /absolute/project --super notes get notes/2026-10-08--reading-note/INDEX.md
+edges --scope /absolute/project/@external-target notes create --title "Reading note" --body "正文。"
+edges --scope /absolute/project/@external-target notes get notes/2026-10-08--reading-note/INDEX.md
 ```
 
-`notes create` 默认在该 scope 的 `.edges/notes/` 下本地创建叶子，`--super` 写入 `notes/`。叶子只登记在所选目录的 `README.md`，不登记到 `AGENTS.md`；缺少组织清单时先创建它，已有正文则保留。创建不 commit、不 push、不开 PR。标题来自 `--title` 或正文里的一级标题，正文用 `--body`。没有 `--content`、`--import-entry`、`--co-author`、`--mode`、`--dry-run` 或 token 旗标。get 与 delete 只收目标路径，get / update / delete 要求路径属于当前选择的材料目录；list 使用同一目录与共享的 `--filter` / `--group-by`。stdout 为 JSON，诊断在 stderr；退出码为成功 0、运行错误 1、用法或校验 2。
+`notes create` 默认在该 scope 的 `.edges/notes/` 下本地创建叶子，`@external-target` 写入 `notes/`。叶子只登记在所选目录的 `README.md`，不登记到 `AGENTS.md`；缺少组织清单时先创建它，已有正文则保留。创建不 commit、不 push、不开 PR。标题来自 `--title` 或正文里的一级标题，正文用 `--body`。没有 `--content`、`--import-entry`、`--co-author`、`--mode`、`--dry-run` 或 token 旗标。get 与 delete 只收目标路径，get / update / delete 要求路径属于当前选择的材料目录；list 使用同一目录与共享的 `--filter` / `--group-by`。stdout 为 JSON，诊断在 stderr；退出码为成功 0、运行错误 1、用法或校验 2。
 
 ### 项目：projects
 
@@ -277,11 +277,11 @@ edges --scope /absolute/project --super notes get notes/2026-10-08--reading-note
 edges --scope /absolute/project projects create --title "Demo" --body "What this project is."
 edges --scope /absolute/project projects list --filter title=Demo
 edges --scope /absolute/project projects get .edges/projects/2026-10-08--demo/INDEX.md
-edges --scope /absolute/project --super projects create --title "Research" --body "Research materials."
-edges --scope /absolute/project --super projects list
+edges --scope /absolute/project/@external-target projects create --title "Research" --body "Research materials."
+edges --scope /absolute/project/@external-target projects list
 ```
 
-`projects create` 默认在该 scope 的 `.edges/projects/` 下创建容器，`--super` 写入 `projects/`；`--project <P>` 则在已选中的 P 下创建 `P/projects/<date>--<slug>/INDEX.md`。`--super --project <P>` 的 P 来自 `<scope>/projects`。Project 的 `INDEX.md` 同时保留正文与模块索引，更新正文不会删除既有子材料登记。创建不 commit、不 push、不开 PR。使用 metadata、`--body`，标题来自 `--title` 或正文一级标题。含下级材料或资源的 Project 删除必须带 `--recursive`；get / update / delete 的路径校验与 list 都遵循同一材料目录，list 用共享的 `--filter` / `--group-by`。
+`projects create` 默认在该 scope 的 `.edges/projects/` 下创建容器，`@external-target` 写入 `projects/`；`--project <P>` 则在已选中的 P 下创建 `P/projects/<date>--<slug>/INDEX.md`。`@external-target --project <P>` 的 P 来自 `<scope>/projects`。Project 的 `INDEX.md` 同时保留正文与模块索引，更新正文不会删除既有子材料登记。创建不 commit、不 push、不开 PR。使用 metadata、`--body`，标题来自 `--title` 或正文一级标题。含下级材料或资源的 Project 删除必须带 `--recursive`；get / update / delete 的路径校验与 list 都遵循同一材料目录，list 用共享的 `--filter` / `--group-by`。
 
 ### 技能：skills
 
@@ -302,11 +302,11 @@ edges --scope /absolute/project routines list
 edges --scope /absolute/project routines get daily-review
 edges --scope /absolute/project routines update daily-review --body "更新后的日程与 Skill 引用"
 edges --scope /absolute/project routines delete daily-review
-edges --scope /absolute/project --super routines list
+edges --scope /absolute/project/@external-target routines list
 edges --scope /absolute/project --all routines list
 ```
 
-无参 `edges init` 的默认集包含 routines。`routines init` 与 `init routines` 仍只采用本模块。不带 `--super` 时记录位于 `<scope>/.edges/routines/<name>/INDEX.md`；`--super` 创建、查询和 init 都使用 `<scope>/routines/`。名称为稳定的小写 kebab-case（1–64 字符），不加日期或 Project 分组。
+无参 `edges init` 的默认集包含 routines。`routines init` 与 `init routines` 仍只采用本模块。目录型 scope 下记录位于 `<scope>/.edges/routines/<name>/INDEX.md`；`@external-target` 创建、查询和 init 都使用 `<scope>/routines/`。名称为稳定的小写 kebab-case（1–64 字符），不加日期或 Project 分组。
 
 `create` 需要名称和非空 `--description`，可带 `--body` 与重复的 `--metadata key=value`；`update` 修改说明、正文或 metadata。`get/update/delete` 接受名称或准确的入口路径，同名不唯一就报错。`list` 使用通用 `--filter` / `--group-by`；`--all` 只读，`--exclude routines` 排除模块。索引随 NodeService 的写入更新；查询沿已登记关系读取，不扫描目录补录孤立文件。
 

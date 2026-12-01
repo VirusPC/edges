@@ -5,6 +5,10 @@ import { NodeService } from "./node-service.js";
 import type { MaterialOptions } from "../../domain/config/edges-materials.js";
 import { buildSystemForest } from "./system-forest-service.js";
 import { scopeTraversal, type NodeQueryOptions } from "../../domain/operations/traverse.js";
+import {
+  assertOutsideComposedCheckouts,
+  composedCheckoutDirectoriesAllFaces,
+} from "../compose/write-guard.js";
 
 export type MaterialReach = MaterialOptions & { all?: boolean; exclude?: ReadonlySet<string> };
 
@@ -18,7 +22,23 @@ export type NodeSession = {
 export function openNodeSession(env: NodeJS.ProcessEnv): NodeSession {
   const scope = resolveScope(env);
   const managedRoot = gitRoot(scope) ?? scope;
-  return { scope, managedRoot, service: new NodeService({ managedRoot }) };
+  // ADR 0064: checkouts composed into this scope are read-only here, on either
+  // material face. When --scope already points at such a checkout, the session
+  // scope is that checkout and only its own compose entries are enumerated.
+  const composed = composedCheckoutDirectoriesAllFaces(scope);
+  return {
+    scope,
+    managedRoot,
+    service: new NodeService({
+      managedRoot,
+      ...(composed.length
+        ? {
+            assertWrite: ({ node }) =>
+              assertOutsideComposedCheckouts(scope, node.path, composed),
+          }
+        : {}),
+    }),
+  };
 }
 
 export function scopeRelativePath(scope: string, file: string): string {

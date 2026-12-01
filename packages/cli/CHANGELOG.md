@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+### 目录选择
+
+- **`--scope` 用保留值 `@external-target` 指定「目标在仓库之外」，不再把 `--super` 当第二个旋钮。** `--scope` 现在只有两种取值：目录路径（材料在 `<目录>/.edges`），或保留值 `@external-target`（当前 Git 仓库根就是材料根，相当于原来对仓根开 `--super`）；从别处操作那个 harness 仓库时写 `--scope <路径>/@external-target`，路径部分必须是已存在的目录。`EDGES_SCOPE` 接受同样的写法。材料面没有默认：即使仓库已经按外部目标初始化过，只写目录路径就仍按 `<目录>/.edges` 处理，保留值每次都要显式写出。见 ADR 0064。
+- **`--super` 改为暂时同义的废弃别名，帮助里已标明。** `edges --super …` 相当于 `edges --scope @external-target …`；`edges --scope <路径> --super …` 相当于 `edges --scope <路径>/@external-target …`；与保留值同时写出是冗余，不报错。现有脚本暂时都能跑，新写法一律用 `--scope`。
+- **当前 scope 下，被 compose 进来的仓库只查不写。** list / get / query 仍把它们当参考检索；create / update / delete / remember 的写入路径落进这些 checkout 时会被拒绝，并提示先把 `--scope` 显式改到那个对象（`--scope <该仓路径>` 或 `--scope <该仓路径>/@external-target`）。被组合仓本身并不锁只读：scope 指到它之后写入照常。
+- **独立仓引导句换到新接口。** `edges init --scope @external-target`（或别名 `init --super`）在 `AGENTS.md` 硬约束写的是「这是独立 edges harness 仓库，管理本仓须显式使用 --scope @external-target」；仓库里已有的旧官方句（「优先考虑加 --super」）会在再次 init 时替换成新句，只保留一句，用户改过的句子不动。
+
+### 随包技能
+
+- **包内 `edges` 升到 0.6.2、`edges-onboarding` 升到 0.7.5。** 「关键参数」按 ADR 0064 重写：`--scope`（含 `@external-target` 与 `<路径>/@external-target`）是最关键的通用参数，`--super` 降为废弃别名并写清三条对应关系；创建独立仓的正统命令改为 `edges --scope <仓库目录>/@external-target init -- -y`。
+
 ## [0.8.0] - 2026-12-01
 
 ### 文档与系统

@@ -10,7 +10,7 @@ export function addProjectGetCommand(project: Command, ctx: CliContext): void {
   project
     .command("get")
     .description("Read one project container")
-    .argument("<path>", ".edges/projects/<stem>/INDEX.md (--super: projects/<stem>/INDEX.md)")
+    .argument("<path>", ".edges/projects/<stem>/INDEX.md (@external-target: projects/<stem>/INDEX.md)")
     .action(async (entryPath: string) => {
       try {
         const loaded = await getProject(ctx.env, entryPath, { super: ctx.super, project: ctx.project });

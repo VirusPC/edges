@@ -9,7 +9,7 @@ edges --scope <作用域目录> memory backup [--output-dir <归档目录>]
 edges --scope <作用域目录> --project <P/projects/Q> memory backup [--output-dir <归档目录>]
 ```
 
-命令打包所选材料根 `memory/users/` 的普通文件，包括索引与资产，保留字节和文件权限。默认是 `<scope>/.edges/memory/users/`；选择 Project 后是 `P/memory/users/`。只备份这一份，不递归汇总其他 Project 或独立系统。`--repo-dir` 是 scope 的原有替代参数，不要拿 Project 路径代入；`--super` / `--all` 不改变归档范围。
+命令打包所选材料根 `memory/users/` 的普通文件，包括索引与资产，保留字节和文件权限。默认是 `<scope>/.edges/memory/users/`；选择 Project 后是 `P/memory/users/`。只备份这一份，不递归汇总其他 Project 或独立系统。`--repo-dir` 是 scope 的原有替代参数，不要拿 Project 路径代入；材料面选择与 `--all` 不改变归档范围。
 
 归档内成员统一使用 `.edges/memory/users/` 前缀，不包含来源 Project 的归属；交付时同时记录来源 scope / Project，恢复时明确选择目标。归档权限为 0600，写入前建立所选 users 路径及归档的忽略规则；默认名称为 `edges-memory-user-backup-<UTC时间戳>.tar.gz`。已有同名归档拒绝覆盖，遇到符号链接、硬链接或没有可打包的文件也停止。展开后的 tar 数据（包括头部、填充与元数据）上限为 256 MiB，文件成员最多 10,000 个，与恢复限制一致；超限时不保留不完整归档。
 

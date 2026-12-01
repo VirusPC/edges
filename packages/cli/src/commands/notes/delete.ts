@@ -10,7 +10,7 @@ export function addNoteDeleteCommand(note: Command, ctx: CliContext): void {
   note
     .command("delete")
     .description("Delete one note")
-    .argument("<path>", ".edges/notes/<stem>/INDEX.md (--super: notes/<stem>/INDEX.md)")
+    .argument("<path>", ".edges/notes/<stem>/INDEX.md (@external-target: notes/<stem>/INDEX.md)")
     .action(async (entryPath: string) => {
       try {
         const removed = await deleteNote(ctx.env, entryPath, { super: ctx.super, project: ctx.project });

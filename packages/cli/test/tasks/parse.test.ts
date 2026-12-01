@@ -76,7 +76,7 @@ test("run tasks delete points at status cancelled and does not require a board",
   const body = JSON.parse(result.stdout) as { status: string; errorCode: string; reason: string };
   assert.equal(body.status, "failed");
   assert.equal(body.errorCode, "VALIDATION_ERROR");
-  assert.match(body.reason, /same --scope, --project and --super selection and target/);
+  assert.match(body.reason, /same --scope, --project and material-face selection and target/);
   assert.match(body.reason, /replace delete with status and append cancelled/);
 });
 

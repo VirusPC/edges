@@ -144,7 +144,7 @@ roots 是一个已加载节点或一组节点。多根时每一棵只走自己�
 | 根 | 何时 | 走到什么 |
 | --- | --- | --- |
 | 真 `AGENTS.md` | CLI 默认（`--scope`） | 仅该系统的系统二（维护信息、下层 AGENTS） |
-| `SuperAgentsNode` | 显式 `--super` | 按 `edges-materials.json` 挂载的材料 README；**遍历语义同普通 AgentsNode** |
+| `SuperAgentsNode` | 显式 `@external-target`（`--super` 为废弃别名） | 按 `edges-materials.json` 挂载的材料 README；**遍历语义同普通 AgentsNode** |
 
 同目录 `AGENTS.md` 与 `README.md` 在磁盘上是**并列登记**：系统一孩子只写在 README，不写进 AGENTS 组成字段。从真 AGENTS 的 **query/list 不到内容面**是预期。要逛内容面须换根到 `SuperAgentsNode`。没有查询并边，也没有 `includeContentFace` 兼容开关。
 

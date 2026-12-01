@@ -28,9 +28,89 @@ export class ScopeResolutionError extends Error {
   }
 }
 
+export class ExternalTargetScopeError extends Error {
+  readonly errorCode = 'VALIDATION_ERROR';
+  constructor(message: string) {
+    super(message);
+    this.name = 'ExternalTargetScopeError';
+  }
+}
+
+/** Reserved --scope value (ADR 0064): the Harness目标 is outside the repository, so the whole repository is its harness. */
+export const EXTERNAL_TARGET = '@external-target';
+
+export type ScopeTarget = {
+  /** Absolute directory of the Harness目标. */
+  scopeDir: string;
+  /** True when the scope directory itself is the material root (the old --super face). */
+  external: boolean;
+};
+
+/**
+ * Parse one --scope / EDGES_SCOPE value before any path.resolve, so the reserved
+ * value never becomes a literal directory name:
+ * - `@external-target` → the git root of cwd is the material root;
+ * - `<path>/@external-target` → `<path>` (relative to cwd or absolute, must be an
+ *   existing directory) is the material root;
+ * - anything else → a plain directory scope with materials under `<dir>/.edges`.
+ */
+export function parseScopeTarget(raw: string, cwd = process.cwd()): ScopeTarget {
+  const trimmed = raw.trim();
+  const value = trimmed.length > 1 ? trimmed.replace(/\/+$/, '') : trimmed;
+  if (value === EXTERNAL_TARGET) {
+    const root = gitRoot(cwd);
+    if (!root) {
+      throw new ExternalTargetScopeError(
+        `--scope ${EXTERNAL_TARGET} needs a git repository: no git root found from ${path.resolve(cwd)}. ` +
+        `Pass --scope <path>/${EXTERNAL_TARGET} to point at the harness repository instead.`,
+      );
+    }
+    return { scopeDir: root, external: true };
+  }
+  const suffix = `/${EXTERNAL_TARGET}`;
+  if (value.endsWith(suffix)) {
+    const base = value.slice(0, -suffix.length);
+    const dir = path.resolve(cwd, base === '' ? path.sep : base);
+    let isDirectory = false;
+    try { isDirectory = lstatSync(dir).isDirectory(); }
+    catch (error) { if (!['ENOENT', 'ENOTDIR'].includes((error as NodeJS.ErrnoException).code ?? '')) throw error; }
+    if (!isDirectory) {
+      throw new ExternalTargetScopeError(
+        `--scope ${value}: the path before /${EXTERNAL_TARGET} must be an existing directory (got ${dir}).`,
+      );
+    }
+    return { scopeDir: dir, external: true };
+  }
+  return { scopeDir: path.resolve(cwd, value), external: false };
+}
+
+/**
+ * Combine --scope (or EDGES_SCOPE / EDGES_REPO) with the deprecated --super alias
+ * into one Harness目标 selection (ADR 0064). `--super` is a temporary synonym:
+ * alone it means `--scope @external-target`; with `--scope <dir>` it means
+ * `--scope <dir>/@external-target`; redundant with a reserved value it is a no-op.
+ * Returns undefined when nothing was specified and the caller should discover.
+ */
+export function resolveHarnessTarget(options: {
+  scope?: string;
+  super?: boolean;
+  env?: NodeJS.ProcessEnv;
+  cwd?: string;
+}): ScopeTarget | undefined {
+  const env = options.env ?? process.env;
+  const cwd = options.cwd ?? process.cwd();
+  const raw = options.scope ?? (env.EDGES_SCOPE?.trim() || env.EDGES_REPO?.trim() || undefined);
+  if (raw !== undefined) {
+    const parsed = parseScopeTarget(raw, cwd);
+    return { scopeDir: parsed.scopeDir, external: parsed.external || options.super === true };
+  }
+  if (options.super === true) return parseScopeTarget(EXTERNAL_TARGET, cwd);
+  return undefined;
+}
+
 export function resolveScope(env: NodeJS.ProcessEnv = process.env, cwd = process.cwd(), explicit?: string): string {
   const target = explicit ?? (env.EDGES_SCOPE?.trim() || env.EDGES_REPO?.trim());
-  if (target) return path.resolve(cwd, target);
+  if (target) return parseScopeTarget(target, cwd).scopeDir;
   const found = findAncestor(path.resolve(cwd), dir => isScope(dir) || isGitBoundary(dir));
   if (!found) throw new ScopeResolutionError();
   return found;
