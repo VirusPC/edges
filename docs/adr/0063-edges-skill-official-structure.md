@@ -6,7 +6,7 @@ status: accepted
 
 2026-12-01 用户按硬约束定稿，完成 `edges` skill 文案 grill，并补充关键参数必须突出讲解。本 ADR 规定随包日常入口 `edges` 的官方 description、正文目录与模块顺序，以及「模块通用操作」里如何讲解关键参数。它落实 ADR 0062「怎么查交给 `edges` skill」，但不改写 ADR 0062 的硬约束官方种子。
 
-**Status:** accepted（文案已定；尚未实现）
+**Status:** accepted（已实现）
 
 **Related:** [ADR 0062](0062-hard-constraint-parent-and-module-bullets.md)、[ADR 0051](0051-bundled-skills-single-entry.md)、[ADR 0054](0054-three-entries-and-six-material-types.md)、[ADR 0061](0061-controlled-self-evolution-v1-capture-and-outlet.md)
 
@@ -45,3 +45,4 @@ status: accepted
 - 随包 `edges` skill 的源文件是 `packages/skills/edges/SKILL.md`。构建时再复制到 CLI 包内的 skills 目录；改文案以源文件为准，副本保持一致。
 - 本 ADR 不执行 npm 发布，也不合并。已安装的技能副本需要重新 `edges skills init` 才会更新。
 - ADR 0062 的硬约束官方种子不变。skill description 不得拿去改写 `AGENTS.md` 硬约束，也不得用硬约束总约束替换 skill description。
+- 已实现（2026-12-01）：落点：源文件是 `packages/skills/edges/SKILL.md`，构建时由 `copy-bundled-skills.ts` 复制进 CLI 包。

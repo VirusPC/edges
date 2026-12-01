@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-01
+
+### Changed
+
+- **正文按 ADR 0063 重组为四节：模块类型 → 模块通用操作 → 模块特定操作 → 不要用本 skill 的时候。** 删掉「通用形状」和「先选模块」表；共用约定改写进「模块通用操作」，并新增「关键参数」小节突出讲解 `--super`（最前、最细）、`--scope`、`--project`、`--all`；共享长期记忆说明压缩后放在通用操作末尾。模块特定操作按 memory、skills、notes、tasks、routines、projects、compose 分节，references 全部保留，只调整引用位置。
+- **description 换成 ADR 0063 定稿全文。** 写清 Edges 是什么、含哪几类内容、何时加载本 skill；它与 ADR 0062 的硬约束总约束是两份不同文案，不可互相替换。
+
 ## [0.5.0] - 2026-12-01
 
 ### Changed
