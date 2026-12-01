@@ -1,7 +1,7 @@
 ---
 name: edges-onboarding
 description: 帮用户给已有项目添加 edges harness 目录，创建独立 edges harness 仓库，或把已有个人大脑接入当前 Agent 客户端（接入已有大脑）。负责收齐必要信息、安装 CLI、初始化和验证；独立仓库默认包含 GitHub 建仓及首次推送。
-version: 0.7.6
+version: 0.7.7
 ---
 
 # Edges 接入
@@ -55,12 +55,12 @@ private 仅向获授权的使用方开放，public 的内容公开可读。用�
 选定流程后执行对应分支，先检查环境与操作边界：
 
 - 先用 `edges --version`、`edges --help` 核对已有 CLI；检查 `node -v`（≥22.20.0）、`npm -v`、`git --version`。缺失或版本不符时先处理，不盲目重装。
-- 安装前确认能访问当前 npm registry；超时先核对网络、代理与 `npm config get registry`，不擅自修改全局 npm 配置。仅在尚未安装 CLI 时执行下面的安装命令。
+- 安装前确认能访问当前 npm registry；超时先核对网络、代理与 `npm config get registry`，不擅自修改全局 npm 配置。仅在尚未安装 CLI 时执行下面的安装命令，锁定明确版本，不要用 `@latest`。
 - 保留已有文件、说明与约束；Edges 的结构与索引交给 CLI，不手写替代。出现已有内容或配置冲突时先核对确认，不覆盖、不清理现场；提交和推送须在用户授权范围内。
 - 不索取、读取或复述 token、密码、私钥等凭证，也不写进文件、日志或提交；需要凭证时由用户自行授权。
 
 ```bash
-npm install -g @viruspc/edges@latest
+npm install -g @viruspc/edges@0.9.0
 edges --version
 ```
 

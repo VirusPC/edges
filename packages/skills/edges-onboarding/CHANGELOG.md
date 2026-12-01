@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.7] - 2026-12-02
+
+### Changed
+
+- **安装命令锁定明确版本。** 全局安装改为 `npm install -g @viruspc/edges@0.9.0`，不再使用 `@latest`；「先检查环境与操作边界」同步写明安装时锁定明确版本，不要用 `@latest`。
+
 ## [0.7.6] - 2026-12-01
 
 ### Changed

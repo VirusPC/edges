@@ -63,7 +63,7 @@ Edges 识别出 Agent 协作中的关键工作，并为各模块打磨专门的�
 把下面这句话发给你正在使用的 Agent：
 
 ```text
-读 https://raw.githubusercontent.com/VirusPC/edges/main/packages/skills/edges-onboarding/SKILL.md ，帮我接入 edges。
+读 https://raw.githubusercontent.com/VirusPC/edges/main/packages/skills/edges-onboarding/SKILL.md ，帮我接入 edges。安装 @viruspc/edges 时锁定版本，不要用 @latest。
 ```
 
 告诉 Agent 你希望持续维护哪个项目、模块或方法。Agent 会检查环境，按你选定的对象在对应目录初始化，并验证内容能写入和读回。让 Agent 在这个目录工作并加载 `AGENTS.md`，即可沿入口发现相关材料。[接入说明](packages/skills/edges-onboarding/SKILL.md)
@@ -73,8 +73,10 @@ Edges 识别出 Agent 协作中的关键工作，并为各模块打磨专门的�
 也可以在终端手动安装 CLI。需要 Node.js 22.20 或更高版本。
 
 ```bash
-npm install -g @viruspc/edges
+npm install -g @viruspc/edges@0.9.0
 ```
+
+安装时锁定明确版本，不要用 `@latest`。
 
 [在 npm 查看 @viruspc/edges](https://www.npmjs.com/package/@viruspc/edges)
 

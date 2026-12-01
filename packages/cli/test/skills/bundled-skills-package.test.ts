@@ -83,7 +83,7 @@ test("onboarding and init docs recommend a project install without -g", async ()
 
   const flowIntro = sectionAfter(onboarding, "## 接入流程");
   assert.deepEqual(fencedEdgesInitLines(flowIntro), []);
-  assert.match(flowIntro, /npm install -g @viruspc\/edges@latest\nedges --version\n/);
+  assert.match(flowIntro, /npm install -g @viruspc\/edges@0\.9\.0\nedges --version\n/);
 
   const existingProject = sectionAfter(onboarding, "### 已有项目添加 edges harness 目录");
   const standaloneRepo = sectionAfter(onboarding, "### 创建独立 edges harness 仓库");
