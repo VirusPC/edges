@@ -36,12 +36,12 @@ format: ordinary
 
 - [grill 与设计讨论必须当轮 remember](<feedback_grill_must_remember_settlements/INDEX.md>) — 做节点模型/系统二设计讨论或 grill 时：用户确认的取舍与纠正当轮用 edges memory remember 落库；不能只改 CONTEXT 或留在对话里。翻案则更新同一 slug。
 - [traverse 不兼容 includeDescendants](<feedback_no_include_descendants_compat/INDEX.md>) — 改 traverse / NodeService.query 选项时：不要再接受 includeDescendants；只要本层用 localOnly: true；默认仍是全部 children。
-- [CLI 默认只做系统二操作](<feedback_cli_is_system_two_ops/INDEX.md>) — 改 traverse、scope 根或 tasks 查询入口时：同目录 README 不并进真 AGENTS；层入口本层可登记材料 README，默认 list 顺着它走到任务。\-\-super 仍是虚拟系统。
-- [系统一内容经 SuperAgentsNode 当虚拟系统二](<feedback_content_via_super_agents_node/INDEX.md>) — 改 traverse/\-\-super/tasks 查询时：同目录 README 不并边；层入口可登记材料 README 供默认 list；\-\-super 把材料接到 scope 目录。无 includeContentFace。
-- [traverse 单系统；森林根、Super 挂载与 domain 配置](<feedback_traverse_single_system_and_forest_roots/INDEX.md>) — 改 traverse/森林/Super/harness 材料 IO 时：domain/config/edges\-materials.json；Super 只挂 README；森林 BaseNode\[\]\[\]；edges forest list。
-- [scope、project、super、all 分别选择对象、材料、视角与系统范围](<feedback_scope_super_all/INDEX.md>) — 改目录模块查询与写入时：scope/project 选择对象与材料，super 换运行时入口，all 扩大独立系统发现；各模块复用公共实现并删除补查。
+- [CLI 默认只做系统二操作](<feedback_cli_is_system_two_ops/INDEX.md>) — 改 traverse、scope 根或 tasks 查询入口时：同目录 README 不并进真 AGENTS；层入口本层可登记材料 README，默认 list 顺着它走到任务。@external\-target 仍是虚拟系统。
+- [系统一内容经 SuperAgentsNode 当虚拟系统二](<feedback_content_via_super_agents_node/INDEX.md>) — 改 traverse/外部目标/tasks 查询时：同目录 README 不并边；层入口可登记材料 README 供默认 list；@external\-target 把材料接到 scope 根。无 includeContentFace。
+- [traverse 单系统；森林根、外部目标挂载与 domain 配置](<feedback_traverse_single_system_and_forest_roots/INDEX.md>) — 改 traverse/森林/外部目标挂载/harness 材料 IO 时：domain/config/edges\-materials.json；外部目标只挂 README；森林 BaseNode\[\]\[\]；edges forest list。
+- [scope、project、@external\-target、all 分别选择对象、材料、外部目标与系统范围](<feedback_scope_super_all/INDEX.md>) — 改目录模块查询与写入时：scope 选择对象与材料，@external\-target 换外部目标入口，all 扩大独立系统发现；各模块复用公共实现并删除补查。
 - [commands 不直接读 harness 材料表](<feedback_commands_do_not_import_harness_materials/INDEX.md>) — 改 CLI 命令时：不要在 commands 里 import edges\-materials；看板路径与是否存在走该领域 service。
-- [模块 README 不写说明文字](<feedback_no_prose_in_harness_module_readmes/INDEX.md>) — 下放内容或补说明时打开：edges\-materials.json 登记的模块 README（含 \-\-super 视角下根上的 tasks/、notes/、projects/ README）只放标题与受管区块，不加正文；概念进 CONTEXT，命令用法进能力 README。edges/、archive/ 这类内容目录 README 可以写标准。
+- [模块 README 不写说明文字](<feedback_no_prose_in_harness_module_readmes/INDEX.md>) — 下放内容或补说明时打开：edges\-materials.json 登记的模块 README（含 @external\-target 视角下根上的 tasks/、notes/、projects/ README）只放标题与受管区块，不加正文；概念进 CONTEXT，命令用法进能力 README。edges/、archive/ 这类内容目录 README 可以写标准。
 - [精简内容前先把要删的迁到合适去处](<feedback_migrate_before_delete/INDEX.md>) — 精简或拆分笔记、清单时：被删的条目先查在别处有没有归宿，没有就先迁过去再删，不直接删除。
 - [grill 每轮经 html\-plan 发布到 Artifacts](<feedback_grill_rounds_as_html_plan/INDEX.md>) — 跑 grill 或交付实现 PR 审阅页时打开：默认 grill → html\-plan 打包 → Artifacts 发布并验证链接 → 用户 Copy response 回传；不要停在本地 HTML 或等用户提醒发布。
 - [叠层 PR：底层 squash 前确认上层已合入](<feedback_stacked_pr_merge_order/INDEX.md>) — 合叠层 PR 或核实修复是否已在 main 时打开：底层 squash 进 main 前确认上层都已合进底层分支，合完把剩余上层改指向 main；PR 显示已合并不等于改动在 main。缘起 \#208/\#211 丢失，见 https://github.com/VirusPC/edges/pull/289。
@@ -62,5 +62,5 @@ format: ordinary
 - [审阅壳筛选靠右、紧挨导出](<feedback_review_shell_filters_before_export/INDEX.md>) — 改审阅壳顶栏筛选或复制导出 JSON 的位置时打开：全文和优先级、负责人、状态整组靠右，紧挨在导出按钮前面。系统名不在这一栏。
 - [改 skill 后必须升级 version、写 changelog、打 tag](<feedback_skill_bump_version/INDEX.md>) — 更新 skills 下任何一个 skill 后，升 SKILL.md version，写 CHANGELOG.md，并打 skill/\<name\>@\<version\> tag。
 - [根 changelog 从用户视角写](<feedback_changelog_user_perspective/INDEX.md>) — 写或切根 CHANGELOG 时打开：从用户能做什么、和以前差在哪来说；扫一眼 \#\#\# 与每条小标题要能列出关键模块变化；不要写 systemd unit/unit 等运维黑话，目录布局不要摊对照表。缘起 2026\-10\-25 审 \#41。
-- [框架维护项目归入 .edges/projects](<feedback_maintenance_projects_in_harness/INDEX.md>) — 创建框架维护 Project 时归入 .edges/projects；scope 选择维护对象，各模块统一默认与 \-\-super 定位，0.4.1 的 scope/.edges 仅是临时绕过。
+- [框架维护项目归入 .edges/projects](<feedback_maintenance_projects_in_harness/INDEX.md>) — 创建框架维护 Project 时归入 .edges/projects；scope 选择维护对象，各模块统一默认与 @external\-target 定位，0.4.1 的 scope/.edges 仅是临时绕过。
 <!-- edges-entries-local:end -->

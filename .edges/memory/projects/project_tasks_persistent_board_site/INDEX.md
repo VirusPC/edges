@@ -8,7 +8,7 @@ metadata:
   edges-agent-client: cursor
   edges-username: Cursor Agent
   edges-email: cursoragent@cursor.com
-  edges-updated-at: '2026-10-18T05:55:15+00:00'
+  edges-updated-at: '2026-12-01T22:31:40+08:00'
 ---
 
 `/tasks/` 是与 teaching 同机的持久看板入口，始终反映 main：`edges tasks list --group-by project` 产出松耦合 `edges.tasks.grouped/v1`，薄映射后喂现有 `review-page`；CI 扩展 `deploy.yml`，不新开 status station。已落地（2026-09-21 实现轮）。ADR 0022 起仍是这一份壳：不窄于 Tailwind `md` 时为三栏，grouped item 可带可选 Task Doc（`doc`），不写回 git。2026-09-23 实现轮已把 `doc` 带进审阅页，并在生成 `/tasks/` 前构建审阅壳。用户所述，grill 确认于 2026-09-23；接线已验证。2026-09-24 ADR 0023：同一壳在窄于 `md` 时改为纵向长滚动，双端「移到项目…」只改页内 JSON；`/tasks/` 不另做一壳。
@@ -42,7 +42,7 @@ metadata:
 
 **Why:** 局部维护需要稳定归属，全仓总览不能遗漏任务或模块自身的维护工作。自动物理扫描会掩盖未登记入口；另建 Task 遍历会使它与其他节点的发现规则分叉。
 
-**How to apply:** 2026-10-07：用户命令不再按用途分板。Skill 选 `--scope`；不传 `--super` 写 AgentsNode 指向的 `<scope>/.edges/tasks`，`--super` 写该超节点 harness 下的 `tasks/`。list 的 `--all` 从当前 `--scope` 走森林；最全是 `--scope <仓库根> --super --all`。`generate-tasks-site.ts` 不带 `--purpose`，始终汇总该根下的全部板。两者共享已登记节点树查询，并保留从目录推出的 scope/purpose/project/stem 来源身份，缺入口应诊断和显式迁移，不回退扫描。普通查询不跨节点自身 harness；全仓显式开启下层组成与独立维护关系，递归包含所有维护层级。网站部署/UI 的既有决定继续适用。
+**How to apply:** 2026-10-07：用户命令不再按用途分板。Skill 选 `--scope`；`--scope <根>` 写 AgentsNode 指向的 `<根>/.edges/tasks`，`--scope <根>/@external-target` 写该外部目标 harness 根下的 `tasks/`。list 的 `--all` 从当前 `--scope` 走森林；最全是对仓库根取 `@external-target` 再走 `--all`。`generate-tasks-site.ts` 不带 `--purpose`，始终汇总该根下的全部板。两者共享已登记节点树查询，并保留从目录推出的 scope/purpose/project/stem 来源身份，缺入口应诊断和显式迁移，不回退扫描。普通查询不跨节点自身 harness；全仓显式开启下层组成与独立维护关系，递归包含所有维护层级。网站部署/UI 的既有决定继续适用。
 
 ## 通用延迟查询的取舍（2026-10-06 用户确认）
 

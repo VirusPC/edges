@@ -10,10 +10,10 @@ metadata:
   edges-agent-client: cursor
   edges-username: viruspc
   edges-email: cheng.peng.helloworld@gmail.com
-  edges-updated-at: '2026-10-07T17:40:53+08:00'
+  edges-updated-at: '2026-12-01T22:30:32+08:00'
 ---
 
-**现行适用边界（2026-10-05）：**Task 速记由 Skill 选择 `--scope` 后写入该根节点指向的 harness `tasks/`：不传 `--super` 为 `<scope>/.edges/tasks`，`--super` 为 `<scope>/tasks`。遵守独立 worktree 的仓规。下述“直接推 main、不提 PR”是 2026-09-10 对旧 `knowledge/tasks/` 只追加速记的约定记录，不作为当前看板路径或绕过工作树纪律的操作指令。是否直接合入由当次发布流程决定。
+**现行适用边界（2026-10-05）：**Task 速记由 Skill 选择 `--scope` 后写入该根节点指向的 harness `tasks/`：`--scope <根>` 为 `<根>/.edges/tasks`，`--scope <根>/@external-target` 为 `<根>/tasks`。遵守独立 worktree 的仓规。下述“直接推 main、不提 PR”是 2026-09-10 对旧 `knowledge/tasks/` 只追加速记的约定记录，不作为当前看板路径或绕过工作树纪律的操作指令。是否直接合入由当次发布流程决定。
 
 **Why:**
 这类内容是跨 Agent 接力的工作项，只追加、不改历史主干逻辑；走 PR 会拖慢记事节奏。用户已明确要求 Task 记录员追加跳过默认 PR 流程（承接原 todos 直推 main 约定）。

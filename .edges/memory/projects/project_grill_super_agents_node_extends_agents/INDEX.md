@@ -1,6 +1,8 @@
 ---
 name: project_grill_super_agents_node_extends_agents
-description: 改虚拟超节点实现时：类名 SuperAgentsNode，继承 AgentsNode；flag 仍 --super；勿用 VirtualSuperNode。
+description: >-
+  改虚拟超节点实现时：类名 SuperAgentsNode，继承 AgentsNode；启用取值仍 @external-target；勿用
+  VirtualSuperNode。
 metadata:
   edges-title: SuperAgentsNode 继承 AgentsNode
   edges-type: project
@@ -8,12 +10,12 @@ metadata:
   edges-agent-client: cursor
   edges-username: Cursor Agent
   edges-email: cursoragent@cursor.com
-  edges-updated-at: '2026-10-06T17:44:08+00:00'
+  edges-updated-at: '2026-12-01T22:31:08+08:00'
 ---
 
 节点模型（2026-10-06）：运行时虚拟超节点的实现类名为 **`SuperAgentsNode`**，**继承 `AgentsNode`**（从而也是系统入口形状：可有 constraints / 系统维护信息组成）。
 
-- 对外术语仍是「虚拟超节点」；CLI flag 仍是 **`--super`**。
+- 对外术语仍是「虚拟超节点」；CLI 取值仍是 **`@external-target`**（`--super` 为废弃别名，见 ADR 0064）。
 - 不落盘；默认仍用 scope 下真实 `AGENTS.md`（`AgentsNode`）。
 - 不要用 `VirtualSuperNode` / `VirtualSystemEntry` 作类名。
 
