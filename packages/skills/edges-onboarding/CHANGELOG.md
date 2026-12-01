@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.6] - 2026-12-01
+
+### Changed
+
+- **独立仓初始化不再提 `--super` 废弃别名。** 「创建独立 edges harness 仓库」只讲 `edges --scope <仓库目录>/@external-target init -- -y`（仓内 `edges init --scope @external-target -- -y`），删掉别名对照句。CLI 别名仍可用。见 ADR 0064。
+
 ## [0.7.5] - 2026-12-01
 
 ### Changed

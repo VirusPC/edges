@@ -59,7 +59,7 @@ get 与 delete 只收目标。update 至少给 `--title`、`--body` 或 `--metad
 
 ## 无 shell：改用 MCP
 
-宿主不能 exec 时，调用 `packages/mcp-servers/new-note` 的工具 `new_note`，必填参数 `title`（同一套标题长度），可选 `body`、`project`（默认相对服务端 scope 的 `.edges/projects`；`super` 为 true 时相对 `projects/`）和 `super`（布尔值）。不传选择时写入 `.edges/notes/`；只传 `super` 时写入 `notes/`；同时传 Project 时先按材料面找到 P，再写入 P 的直属 notes。scope 由服务端配置固定或按启动目录解析，工具不接受 scope，不把 Project 路径当 scope 传入。它同样只本地创建叶子，路径与 Project 校验交给 CLI。不要 import CLI 模块，不要找已删除的 `bin/new-note`。
+宿主不能 exec 时，调用 `packages/mcp-servers/new-note` 的工具 `new_note`，必填参数 `title`（同一套标题长度），可选 `body`、`project`（默认相对服务端 scope 的 `.edges/projects`；选择 scope 直属材料面时相对 `projects/`），以及一个选择 scope 直属材料面的布尔参数（参数名以工具 schema 为准）。不传选择时写入 `.edges/notes/`；只选直属材料面时写入 `notes/`；同时传 Project 时先按材料面找到 P，再写入 P 的直属 notes。scope 由服务端配置固定或按启动目录解析，工具不接受 scope，不把 Project 路径当 scope 传入。它同样只本地创建叶子，路径与 Project 校验交给 CLI。不要 import CLI 模块，不要找已删除的 `bin/new-note`。
 
 ## 禁止
 

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-01
+
+### Changed
+
+- **skill 不再提 `--super`，只讲 `--scope` 与 `@external-target`；CLI 别名仍可用。** 删掉「关键参数」的 `--super` 小节，正文、references 与命令示例里的废弃别名说明、「Super 入口 / SuperAgentsNode」等内部叫法一律改写：`--all` 说明改为「不自动把发现的系统当作 `@external-target` 处理」，运行时入口改称「scope 自身的运行时入口」，MCP `new_note` 选择直属材料面的布尔参数不再具名、以工具 schema 为准。CLI 的 `--super` 废弃别名不受影响，旧脚本照跑。「先确定 Harness目标，再操作对应材料根……」这句移到正文第一行并加粗，作为最醒目的强调。
+
 ## [0.6.2] - 2026-12-01
 
 ### Changed

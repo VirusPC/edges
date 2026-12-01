@@ -1,7 +1,7 @@
 ---
 name: edges-onboarding
 description: 帮用户给已有项目添加 edges harness 目录，创建独立 edges harness 仓库，或把已有个人大脑接入当前 Agent 客户端（接入已有大脑）。负责收齐必要信息、安装 CLI、初始化和验证；独立仓库默认包含 GitHub 建仓及首次推送。
-version: 0.7.5
+version: 0.7.6
 ---
 
 # Edges 接入
@@ -84,7 +84,7 @@ edges --version
    edges --scope <仓库目录>/@external-target init -- -y
    ```
 
-   已 cd 进该仓库时也可 `edges init --scope @external-target -- -y`。`--super` 是 `@external-target` 的废弃别名，`edges --scope <仓库目录> --super init -- -y` 暂时同义，新写法一律用 `--scope`。
+   已 cd 进该仓库时也可 `edges init --scope @external-target -- -y`。
 
 3. 补充 README.md 的用途说明。`init --scope @external-target` 已在 AGENTS.md 硬约束写入独立仓提示；这里再记内容归属与隐私边界，不要删掉或再写一遍那句。检查当前 Agent 能加载入口并发现根目录材料与 skills。
 4. 用已连接的 GitHub 工具或已鉴权的 gh 创建仓库；gh 未鉴权时，让用户在自己的终端执行 `gh auth login` 并完成授权，不索取 PAT。按明确选择设置 private/public。检查待提交文件，首次提交并推送，读回远程可见性和提交 SHA。返回仓库地址、本地路径和分支。仅本地接入在本地验证完成后交付。

@@ -18,7 +18,7 @@
 - **学习类对话**：讨论以理解知识点为主；所学写知识点总结，行动指南单独写「如何用」。
 - **总览笔记**：同日或多主题的一篇主线笔记，链到各主题 note；补充说明可引用其它 note。
 - **原始材料引用**：笔记必须留下可追溯出处（会话/助手、PR/commit、本地路径、相关 note 等）；整理不等于丢原料指针。
-- **路径名 / 显示标题**：所选材料根下的路径用 `notes/YYYY-MM-DD--主题简述/INDEX.md`；默认材料根为 scope/.edges，Project 为 P，未选 Project 的 super 为 scope。`--title`、`#`、frontmatter `title` 只写主题简述。
+- **路径名 / 显示标题**：所选材料根下的路径用 `notes/YYYY-MM-DD--主题简述/INDEX.md`；默认材料根为 scope/.edges，Project 为 P，未选 Project 的 `@external-target` 材料根为 scope。`--title`、`#`、frontmatter `title` 只写主题简述。
 - **遗留项转任务**：笔记「结果」里尚未闭环的事项；整理后默认逐点问清（背景/目标），再交 `edges-create-tasks` 开卡，一次 1～2 条。
 
 ## Related

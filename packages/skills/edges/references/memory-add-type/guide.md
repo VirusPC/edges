@@ -36,7 +36,7 @@ version: 0.2.2
      [--gitignore] [--index-only] [--skills-format]
    ```
 
-   属于主题时，在 `memory` 前加 `--project <P/projects/Q>`；不要把 Project 路径填进 `--target-dir`。Project 在 scope 直属 `projects/` 时，scope 须用 `@external-target` 形式选定同一材料面（废弃别名 `--super` 同义）。未选 Project 时，`@external-target` 材料面把类型登记到 `<scope>/memory`。`--all` 不用于写入。
+   属于主题时，在 `memory` 前加 `--project <P/projects/Q>`；不要把 Project 路径填进 `--target-dir`。Project 在 scope 直属 `projects/` 时，scope 须用 `@external-target` 形式选定同一材料面。未选 Project 时，`@external-target` 材料面把类型登记到 `<scope>/memory`。`--all` 不用于写入。
 
 5. 按返回 JSON 汇报 `type` / `index` / `contentDir` / `action`，路径相对原 scope。若用户同时要求保存内容，用相同 scope / Project 调用 `$edges-memory-remember`；不要为了冒烟往真实记忆里写测试条目。
 
