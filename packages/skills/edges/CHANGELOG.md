@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-06
+
+### Changed
+
+- **整理对话时为未参与的读者补足背景。** 说明讨论场景和难点发生的条件，必要时用原对话或明确标注的假设例子解释；写完检查只读背景和主题能否理解，不要求每条都举例。
+
 ## [0.6.3] - 2026-12-01
 
 ### Changed
