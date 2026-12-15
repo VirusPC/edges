@@ -1,11 +1,11 @@
 ---
 metadata:
   edges-type: task
-  edges-updated-at: '2026-12-15T16:48:00.848Z'
+  edges-updated-at: '2026-12-15T16:49:16.118Z'
   edges-title: Compose 区分团队可回溯登记与个人隐藏登记
   edges-tasks-status: backlog
   edges-task-priority: high
-name: compose_不把个人记忆绑进项目
+name: Compose_区分团队可回溯登记与个人隐藏登记
 description: Compose 常常是个人行为，不该把个人大脑以 git submodule 写进共享项目。要重新设计组合方式，让项目不绑定个人记忆。
 ---
 
