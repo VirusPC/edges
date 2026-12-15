@@ -31,3 +31,14 @@ description: Compose 常常是个人行为，不该把个人大脑以 git submod
 这两条是后续设计要遵守的前提。具体怎样实现，留给之后的设计讨论决定。
 
 完成标准待 grill-with-docs 补。
+
+**关联任务（2026-12-16）：**
+- 关联卡：[compose 挂上后，所有材料都应能处理到被组合仓库里的内容](../2026-12-15--compose-挂上后项目的-edges-skill-应能找到并使用其中的-skill/INDEX.md)
+- 2026-12-16 peng cheng 确认，以后可能分三种 Project：
+  1. 仓里普通的 Project。
+  2. 用 Git modules 登记的 composed project：有版本、可回溯，适合团队大脑。
+  3. 直接挂进来并 gitignore 的 composed project：登记 MD 和材料本身都隐藏，适合个人大脑。
+- 后两种 composed project 在读、写、list、get 上按普通 Project 处理，算在当前 scope 下。
+- 个人那种隐藏登记，从当前 scope 仍要能被发现，但不能因此写进公开登记。
+- 两张卡保持分开：本卡管 compose 怎样登记进来；关联卡管挂上之后怎么使用被组合进来的内容。
+- 以上尚未写入 ADR，本卡不改实现。
