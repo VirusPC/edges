@@ -1,7 +1,7 @@
 ---
 metadata:
   edges-type: task
-  edges-updated-at: '2026-12-15T15:00:46.947Z'
+  edges-updated-at: '2026-12-15T15:10:44.000Z'
   edges-title: 修复 edges projects list 在 sub project 索引为空时返回空列表
   edges-tasks-status: backlog
   edges-task-priority: high
@@ -18,7 +18,9 @@ description: >-
 - 原因（在 PR #678 的副本上复现）：带 `--project P` 的 `projects list` 只列出 `P/projects/README.md` 中 `<!-- edges-entries-local:start -->` 与 `<!-- edges-entries-local:end -->` 之间登记的 sub project。这个区块为空，或 README 不存在时，即使 sub project 目录和它们的 `INDEX.md` 都在，也返回 `items: []`。
 - `edges --scope @external-target projects init --project P` 在 `P/projects/README.md` 不存在时会新建它，但条目区块是空的（只有「## 本层内容」标题），不会登记已有的 sub project；之后 `projects list` 仍返回空列表。
 - 附带观察（未判定是否为缺陷）：`P/projects/README.md` 登记了条目后，顶层 `edges --scope @external-target projects list` 会把嵌套的 sub project 和顶层 Project 并列列出；条目为空时不列出。递归 Project 设计稿写的是「默认递归查询所选入口已登记的 local + descendants 组成树，包含登记可达的子 Project」，所以这可能是预期行为，需另行确认。
-- 非目标：本卡不预先规定修法；是让 list 按实际目录发现未登记的 sub project，还是让 init / 写入时自动登记，留给之后的 grill。
+- 当晚稍后，peng cheng 问：「有可能是写入的问题？」在 PR #678 的副本上核对：两个 sub project 是用 `git mv` 挪进 `P/projects/` 的（提交 `2815d6f` 里是重命名），这次挪动不会把它们登记进 `P/projects/README.md`。在同一 `--project P` 下用 `edges projects create` 新建一个 sub project，会把它追加进这份 README，之后 `projects list` 只列出这个新建的，挪进去的两个仍然不出现。再跑 `projects init --project P`，它保留了现有 README，仍然不登记已有目录。因此 list 是按索引读取的；漏掉的是写入：绕过 CLI 挪进来的 sub project 没有被登记。
+- peng cheng 随后说：「edges应该提供mv命令。」并要求补进这张 bug 卡。要求：edges 提供 mv 命令，移动 Project 或 sub project 时同步更新原位置和目标位置的条目索引，避免像 `git mv` 那样留下过期索引。现状：`edges projects` 和 `edges notes` 只有 create、list、get、update、delete、init，没有 mv。任务已经可以换 Project：`edges tasks update --to-project <path>` 或 `--to-default` 会移动任务目录、附件和运行日志。
+- 非目标：本卡不实现 mv，也不预先规定 list 是否改为按实际目录发现未登记的 sub project；mv 的具体命令形态留给之后的 grill。
 - 关联：公开脑 [PR #678](https://github.com/VirusPC/edges-brain-viruspc/pull/678)；[ADR 0052](../../../../../../docs/adr/0052-projects-as-recursive-material-groups.md)。
 - 来源：Grok Bot 助手「通用」对话，2026-12-15（Asia/Shanghai），发现于公开脑 PR #678 的检查。
 
