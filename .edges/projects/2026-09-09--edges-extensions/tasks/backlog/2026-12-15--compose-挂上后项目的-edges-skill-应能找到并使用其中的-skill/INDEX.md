@@ -27,3 +27,14 @@ compose 把大脑或其他内容仓挂进项目之后，项目应能处理到被
 - [ ] 在已 compose 且已检出大脑的项目里，按项目的 edges skill 去查 skill 时，能找到该大脑里的 skill，例如 `skills/managed/paper-10-questions`。
 - [ ] 同一项目里，其他材料（至少 notes、tasks、projects，以及该仓实际有的 memory、routines）也能处理到被组合仓库里的对应内容，而不是只看到本层为空。
 - [ ] 不需要再把这些材料安装到全局 `~/.agents/skills` 或项目的 `.agents/skills`。
+
+**关联任务（2026-12-16）：**
+- 关联卡：[Compose 区分团队可回溯登记与个人隐藏登记](../2026-11-28--Compose-不把个人记忆绑进项目/INDEX.md)
+- 2026-12-16 peng cheng 确认，以后可能分三种 Project：
+  1. 仓里普通的 Project。
+  2. 用 Git modules 登记的 composed project：有版本、可回溯，适合团队大脑。
+  3. 直接挂进来并 gitignore 的 composed project：登记 MD 和材料本身都隐藏，适合个人大脑。
+- 后两种 composed project 在读、写、list、get 上按普通 Project 处理，算在当前 scope 下。
+- 个人那种隐藏登记，从当前 scope 仍要能被发现，但不能因此写进公开登记。
+- 两张卡保持分开：本卡管挂上之后怎么使用被组合进来的内容；关联卡管 compose 怎样登记进来。
+- 以上尚未写入 ADR，本卡不改实现。
