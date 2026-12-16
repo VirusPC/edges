@@ -29,4 +29,5 @@
 - [list\_subject\_system\_agents\_md](<done/2026-10-07--list-%E6%94%B9%E8%B5%B0%E4%B8%BB%E4%BD%93%E7%B3%BB%E7%BB%9F%E7%B1%BB%E5%9E%8B%E5%85%A5%E5%8F%A3%E6%94%B9%E7%94%A8-AGENTSmd/INDEX.md>) — 用户命令范围只由 \`\-\-scope\` / \`\-\-super\` / \`\-\-all\` 决定；记忆与技能类型入口从 README 改为 AGENTS.md。根上维护任务当时仍挂在项目 README，未在本 PR 收完（见 \#170）。
 - [edges\-create\-tasks 整理后，用 CLI 落库](<backlog/2026-09-24--conversation-to-tasks%E6%95%B4%E7%90%86%E5%90%8E%E8%B0%83CLI%E8%90%BD%E5%BA%93/INDEX.md>) — edges\-create\-tasks 只整理成文；另一步用 edges tasks CLI 把草稿写入看板
 - [create\_task\_时用交互式提问ask\_user\_question向用户确认优先级](<backlog/2026-12-13--create-task-%E6%97%B6%E7%94%A8%E4%BA%A4%E4%BA%92%E5%BC%8F%E6%8F%90%E9%97%AEask-user-question%E5%90%91%E7%94%A8%E6%88%B7%E7%A1%AE%E8%AE%A4%E4%BC%98%E5%85%88%E7%BA%A7/INDEX.md>) — 现在用 edges\-create\-tasks 从对话开卡时，技能没有要求向用户确认优先级，优先级容易由记录员代为暂定。目标是在 create task 流程里加入一步，用客户端的交互式提问（ask user question）向用户询问这张卡的优先级，让优先级由用户决定后再落库。
+- [edges\_承接多任务并行开发](<backlog/2026-12-16--Edges-%E6%89%BF%E6%8E%A5%E5%A4%9A%E4%BB%BB%E5%8A%A1%E5%B9%B6%E8%A1%8C%E5%BC%80%E5%8F%91/INDEX.md>) — 想清楚 Edges 如何承接多个开发任务同时推进的场景，让各任务的执行者、进度、依赖和结果都能被看见和跟进。
 <!-- edges-entries-local:end -->
