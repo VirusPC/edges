@@ -18,6 +18,17 @@
 
 「本地 session」包括尚未进入 Langfuse 的本机编码会话。没有可核对正文的空记录只说明覆盖，不当成运行痕迹。
 
+## Manus Studio 任务（账号级例外）
+
+Manus Studio 客户端的会话不在本机，也没有本地会话文件。Manus 源经 `references/manus-studio/pull_session.py` 调 Manus API 读取，按窗口写进同一个拉取目录：
+
+- `sessions.jsonl` 里 `agent=manus-studio`，`session_id` 是 task id，`source_file` 指向 `records/manus-<task id>.jsonl`；多一行 `scope=account`。
+- 它覆盖整个 Manus 账号，不只是这台主机发起的任务。同账号不要在两台主机上各跑一份，避免窗口重叠时重复落盘。
+- 缺 key、鉴权失败或窗口内 0 条，同样在 `pull.json` 记 `status=gap` 与原因；`from` / `to` 仍是左闭右开。
+- 完整规则、鉴权与验收见 [Manus Studio](manus-studio.md)。
+
+Manus 源与本地编码会话可以落在同一次拉取目录里，两者都在 session 后端内部；不要与 Langfuse 路径跨源合并。
+
 ## 时间窗口
 
 - 入参 `from` / `to`：带偏移的 ISO 8601 时刻，左闭右开 `[from, to)`。

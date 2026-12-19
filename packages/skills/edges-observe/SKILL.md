@@ -5,11 +5,12 @@ description: >-
   当用户要接入或修复运行追踪，或要按时间窗口拉取一台主机的运行痕迹时加载本 skill。
   两个后端：Langfuse 与本地 session；一条 dream 例程显式二选一，不设默认，不允许 both。
   写入侧按表面打开 references：本机 Codex、Cursor、Claude Code、OpenCode、Pi，
-  Codex Cloud、Cursor Cloud、Grok Bot 导出。拉取侧：Langfuse 用 references/pull-langfuse.md，
-  本地 session 用 references/pull-session.md；原始痕迹只落主机本地
+  Manus Studio（桌面客户端与 Manus 账号任务）、Codex Cloud、Cursor Cloud、Grok Bot 导出。
+  拉取侧：Langfuse 用 references/pull-langfuse.md，本地 session 用 references/pull-session.md
+  （Manus Studio 任务是账号级的例外，见 manus-studio.md）；原始痕迹只落主机本地
   ~/.local/share/edges/observe/，不进 git。复盘与改进候选走 edges-dream；
   创建 dream 例程用 edges-create-dream-routine。还没确定表面或后端时不要装插件、改配置或写密钥。
-version: 0.1.0
+version: 0.2.0
 ---
 
 # Edges Observe
@@ -18,7 +19,7 @@ version: 0.1.0
 
 ## 何时用
 
-- 接入或修复运行追踪（连通）：把编码 Agent、云端任务或 Grok Bot 的会话接到 Langfuse。
+- 接入或修复运行追踪（连通）：把编码 Agent、Manus 任务、云端任务或 Grok Bot 的会话接到 Langfuse。
 - 按时间窗口拉取运行痕迹（拉取）：dream 例程或用户要读某台主机在一段时间内的运行痕迹。
 
 还没确定表面或后端时，不要先装插件、改配置或写密钥。
@@ -28,7 +29,7 @@ version: 0.1.0
 | 后端 | 连通（写入） | 拉取（读取） |
 | --- | --- | --- |
 | Langfuse | 按表面打开下方 references | [pull-langfuse.md](references/pull-langfuse.md) |
-| 本地 session | 无需接入：会话记录本来就在本机 | [pull-session.md](references/pull-session.md) |
+| 本地 session | 无需接入：会话记录本来就在本机（Manus 任务是例外：会话在 Manus 账号上，经 API 拉取） | [pull-session.md](references/pull-session.md) |
 
 一条 dream 例程只选一个后端，由创建例程时显式指定（`edges-create-dream-routine`）；本 skill 不替例程选，也不在同一次拉取里合并两个后端。
 
@@ -37,11 +38,14 @@ version: 0.1.0
 | 表面 | 读 |
 | --- | --- |
 | 本机 Codex / Cursor / Claude Code / OpenCode / Pi | [local-agent.md](references/local-agent.md) |
+| Manus Studio（桌面客户端 / Manus 账号任务） | [manus-studio.md](references/manus-studio.md) |
 | Codex Cloud（chatgpt.com/codex） | [codex-cloud.md](references/codex-cloud.md) |
 | Cursor Cloud Agents | [cursor-cloud.md](references/cursor-cloud.md) |
 | Grok Bot 助手会话导出 | [grokbot.md](references/grokbot.md) |
 
-四个表面的步骤都在这些参考里。不要再找同名的独立 skill。
+各表面的步骤都在对应参考里。不要再找同名的独立 skill。
+
+- **Manus Studio 是账号级源。** 客户端不落本机会话，任务在 Manus 服务端，API 没有设备字段。session 路径下的 Manus 源按账号拉窗口内全部任务，记录写 `scope: account`；这是 dream「session 路径只读本机」的唯一例外。Langfuse 路径用本机带外轮询（launchd 或 cron）把已结束的 turn 写成 `Manus Turn` trace。细节、脚本与验收见 [manus-studio.md](references/manus-studio.md)。
 
 ## 拉取：时间窗口与落盘
 

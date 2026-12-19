@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 随包技能
 
+- **Manus Studio 接入观察层。** `edges-observe` 升到 0.2.0：新增 Manus Studio 表面（桌面客户端与 Manus 账号任务）。session 后端经 Manus API v2 按窗口拉账号内任务事件，记录写 `scope: account`，是「session 路径只读本机」的唯一例外；Langfuse 后端用本机带外轮询把已结束的 turn 写成 `Manus Turn` trace，附 macOS launchd 安装脚本与 Linux cron 写法。脚本只用标准库，不含密钥。见 [ADR 0065](docs/adr/0065-manus-studio-account-scoped-observe.md)。
 - **受控自进化第一期：附加技能包三个公开 skill。** 新增 `edges-observe`（观察层：连通与按时间窗拉取运行痕迹，Langfuse 与本地 session 两个后端，原始痕迹只落主机本地 `~/.local/share/edges/observe/`）、`edges-dream`（复盘：调用 observe 取痕迹，缺口记进当日「范围」，路径内去重，改进候选写所属仓原路径并开 `main` 的 PR、不自动合并，当日正文写 `.edges/dream/<routine-name>/<YYYY-MM-DDTHH-mm-ss+HH-mm>/`）、`edges-create-dream-routine`（只创建 dream 例程，必须显式指定主机、时刻、路径，路径无默认、拒绝 both）。`edges-langfuse-agent-tracing` 硬切断，不留别名。包内 `edges` 升到 0.5.0、`edges-onboarding` 升到 0.7.4。见 [ADR 0061](docs/adr/0061-controlled-self-evolution-v1-capture-and-outlet.md)、[ADR 0054](docs/adr/0054-three-entries-and-six-material-types.md)。
 - **笔记和任务按动作分技能。** 整理对话，以及边学边记（Summary / Comments），都用 `edges-create-notes`，再按场景打开其中的 reference。把对话整理成任务用 `edges-create-tasks`（背景 → 目标必填，人审后用 `edges tasks` 落库）。笔记落盘仍是 `edges notes create`。原先的 `edges-conversation-to-notes` 与 `edges-conversation-to-tasks` 已删除，不留同名入口。已安装的旧目录不会自动消失，需要再跑一次 `edges skills init`，并删掉旧目录。
 - **接入开场改为场景优先。** `@viruspc/edges@0.5.3` 带上 `edges-onboarding` 0.6.2：先问用户场景（同轮附两条流程兜底），再补缺参数。
