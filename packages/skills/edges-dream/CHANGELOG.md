@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
+### Changed
+
+- 一次性 dream 复盘无需先创建例程；可按用户指定来源复盘最近 24 小时或指定窗口，本地保存结果，并按既有规则提交可审阅的改进候选。定时例程的目录和行为保持不变。
+
 ## [0.1.0] - 2026-12-01
 
 ### Added
