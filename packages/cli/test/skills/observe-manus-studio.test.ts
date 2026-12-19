@@ -23,6 +23,7 @@ test("the Manus Studio reference ships the poller, the puller, and the launchd i
     "pull_session.py",
     "export_langfuse.py",
     "run-langfuse.sh",
+    "run-session.sh",
     "install.sh",
   ]) {
     const full = path.join(scriptsDir, file);

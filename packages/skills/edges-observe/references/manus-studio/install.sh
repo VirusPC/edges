@@ -22,7 +22,7 @@ INTERVAL=300
 LOAD=1
 UNINSTALL=0
 DRY_RUN=0
-FILES=(manus_common.py manus_api.py turns.py otlp.py pull_session.py export_langfuse.py run-langfuse.sh)
+FILES=(manus_common.py manus_api.py turns.py otlp.py pull_session.py export_langfuse.py run-langfuse.sh run-session.sh)
 
 usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; }
 

@@ -42,6 +42,9 @@ Manus Studio 是 Manus 的桌面客户端。会话不在本机：客户端只缓
 脚本：`references/manus-studio/pull_session.py`（Python 3.10+，只用标准库）。
 
 ```bash
+# 安装后：包装脚本自动加载 env 文件
+bash ~/.local/share/edges/observe/bin/manus-studio/run-session.sh --from 2026-12-19T00:00:00+08:00 --to 2026-12-20T00:00:00+08:00
+# 或直接调用（先手动加载 env 文件）
 set -a; . ~/.config/edges/observe/manus.env; set +a
 python3 pull_session.py --from 2026-12-19T00:00:00+08:00 --to 2026-12-20T00:00:00+08:00
 ```
