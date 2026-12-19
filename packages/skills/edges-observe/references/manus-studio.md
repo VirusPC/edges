@@ -110,6 +110,7 @@ CI 由 `packages/cli/test/skills/observe-manus-studio.test.ts` 跑同一套用�
 - [ ] Langfuse：至少一个含工具调用的已结束 turn 进了 Langfuse，能按 session id（task id）与 `source:manus-studio` 找到，根 span 名 `Manus Turn`。
 - [ ] 二次运行写入 0 条；进行中的 turn 关闭后只写一次。
 - [ ] 过期或被拒 key 退出 2；token、key 不进日志、聊天、仓库。
+- [ ] 调度：定时轮询已加载并完成至少一次成功运行：macOS 用 `launchctl print gui/$(id -u)/com.edges.observe.manus-langfuse` 确认已加载且 `last exit code = 0`，且 `~/Library/Logs/edges-observe/manus-langfuse.log` 有运行输出、输出 JSON 不含 `reason`、`.err.log` 为空；Linux 确认 cron 已生效，且运行输出 JSON 不含 `reason`、无报错。
 
 ## 已知缺口
 
