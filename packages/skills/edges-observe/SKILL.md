@@ -10,7 +10,7 @@ description: >-
   （Manus Studio 任务是账号级的例外，见 manus-studio.md）；原始痕迹只落主机本地
   ~/.local/share/edges/observe/，不进 git。复盘与改进候选走 edges-dream；
   创建 dream 例程用 edges-create-dream-routine。还没确定表面或后端时不要装插件、改配置或写密钥。
-version: 0.2.0
+version: 0.2.1
 ---
 
 # Edges Observe
