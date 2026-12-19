@@ -36,17 +36,20 @@ test("the observe contract names Langfuse and local session as two backends with
   assert.match(skill, /不在同一次拉取里合并两个后端/);
 });
 
-test("the connect contract keeps the four surfaces and the shared Langfuse env names", async () => {
+test("the connect contract keeps the five surfaces and the shared Langfuse env names", async () => {
   const skill = await readObserve("SKILL.md");
-  for (const reference of ["local-agent.md", "codex-cloud.md", "cursor-cloud.md", "grokbot.md"]) {
+  for (const reference of ["local-agent.md", "manus-studio.md", "codex-cloud.md", "cursor-cloud.md", "grokbot.md"]) {
     assert.match(skill, new RegExp(`references/${reference.replace(".", "\\.")}`), reference);
     assert.equal(existsSync(path.join(observeDir, "references", reference)), true, reference);
   }
+  assert.equal(skill.includes("四个表面"), false);
+  assert.match(skill, /唯一例外/);
   assert.equal(existsSync(path.join(observeDir, "references/cursor-cloud/hooks.json")), true);
   assert.equal(existsSync(path.join(observeDir, "references/cursor-cloud/langfuse.sh")), true);
   const localAgent = await readObserve("references", "local-agent.md");
   const pullLangfuse = await readObserve("references", "pull-langfuse.md");
-  for (const text of [localAgent, pullLangfuse]) {
+  const manus = await readObserve("references", "manus-studio.md");
+  for (const text of [localAgent, pullLangfuse, manus]) {
     assert.match(text, /LANGFUSE_PUBLIC_KEY/);
     assert.match(text, /LANGFUSE_SECRET_KEY/);
     assert.match(text, /LANGFUSE_BASE_URL/);
@@ -87,4 +90,6 @@ test("the session pull reference reads only this host and records gaps instead o
   assert.match(pull, /status=gap/);
   assert.match(pull, /不进 git/);
   assert.match(pull, /两条独立的沉淀路径/);
+  assert.match(pull, /Manus Studio 任务（账号级例外）/);
+  assert.match(pull, /agent=manus-studio/);
 });
