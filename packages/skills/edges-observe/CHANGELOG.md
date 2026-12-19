@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-19
+
+### Added
+
+- **session 包装脚本自动加载 env。** 新增 `references/manus-studio/run-session.sh`，与 `run-langfuse.sh` 一样先加载本机 env 文件再执行 `pull_session.py`，安装后可直接 `bash ~/.local/share/edges/observe/bin/manus-studio/run-session.sh --from … --to …`，不必手动加载 env；`install.sh` 把它一并复制到安装目录。
+
+### Changed
+
+- **验收清单补定时调度一项。** `references/manus-studio.md` 的「验收」确认定时轮询已加载并完成至少一次成功运行：macOS 用 `launchctl print gui/$(id -u)/com.edges.observe.manus-langfuse` 确认已加载且 `last exit code = 0`，日志有运行输出、输出 JSON 不含 `reason`、`.err.log` 为空；Linux 确认 cron 已生效，且运行输出 JSON 不含 `reason`、无报错。
+
 ## [0.2.0] - 2026-12-19
 
 ### Added
