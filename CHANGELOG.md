@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Artifacts 预览
+
+- **发布更大的 Artifacts 页面：** `edges artifacts publish` 上传的请求体默认上限从 10 MiB 提高到 50 MiB，管理员可以通过服务端环境变量 `EDGES_ARTIFACTS_MAX_BODY_BYTES` 调整。已有的 Nginx 反向代理需要手动运行一次 `edges artifacts server setup-nginx` 才会使用新的上限。
+
 ### 初始化
 
 - **Git 根的新入口先核验 worktree。** `edges init` 只在新建 Git 仓库根（含 worktree 根）的 `AGENTS.md` 时写明：改 tracked 内容前先核验 git 顶层、`git worktree list`、当前分支和 status。下层目录和非 Git 目录不写这句。已经存在的 `AGENTS.md` 不补这句。

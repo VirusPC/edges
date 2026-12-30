@@ -28,12 +28,24 @@ test("deploy nginx include proxies /health, POST /artifacts, and /artifacts/ wit
   assert.doesNotMatch(conf, /^\s*default_server/m);
 });
 
+test("deploy nginx allows 50 MiB request bodies on both artifacts locations", async () => {
+  const conf = await readDeploy("nginx-artifacts.conf");
+  assert.match(conf, /location\s+=\s+\/artifacts\s*\{[^}]*client_max_body_size\s+50m;/);
+  assert.match(conf, /location\s+\/artifacts\/\s*\{[^}]*client_max_body_size\s+50m;/);
+  assert.deepEqual(
+    [...conf.matchAll(/client_max_body_size\s+([^;]+);/g)].map((match) => match[1]),
+    ["50m", "50m"],
+  );
+});
+
 test("deploy env example has placeholders only and binds loopback", async () => {
   const env = await readDeploy("artifacts.env.example");
   assert.match(env, /^EDGES_ARTIFACTS_TOKEN=replace-with-shared-token$/m);
   assert.match(env, /^EDGES_ARTIFACTS_BASE_URL=https:\/\/edges\.viruspc\.tech$/m);
   assert.match(env, /^EDGES_ARTIFACTS_HOST=127\.0\.0\.1$/m);
   assert.match(env, /^EDGES_ARTIFACTS_PORT=8787$/m);
+  assert.match(env, /^# EDGES_ARTIFACTS_MAX_BODY_BYTES=52428800$/m);
+  assert.doesNotMatch(env, /^EDGES_ARTIFACTS_MAX_BODY_BYTES=/m);
   assert.doesNotMatch(env, /EDGES_ARTIFACTS_TOKEN=[0-9a-f]{32,}/i);
 });
 

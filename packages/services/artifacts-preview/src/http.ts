@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 
-const DEFAULT_MAX_BODY_BYTES = 10 * 1024 * 1024;
+export const DEFAULT_MAX_BODY_BYTES = 50 * 1024 * 1024;
 
 export function sendJson(res: ServerResponse, status: number, body: unknown): void {
   const payload = `${JSON.stringify(body)}\n`;

@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { run } from "../../src/program.js";
-import { loadServerEnv } from "../../src/services/artifacts/server/env.js";
+import { ensureServerEnv, loadServerEnv } from "../../src/services/artifacts/server/env.js";
 import {
   initEdgesConfig,
   legacyArtifactsEnvPath,
@@ -121,4 +121,21 @@ test("passing the legacy artifacts-preview.env path is rejected", async () => {
   assert.notEqual(result.exitCode, 0);
   assert.match(result.stdout, /no longer reads/);
   assert.doesNotMatch(result.stdout, /super-secret-token/);
+});
+
+test("config template offers the artifacts body limit and install preserves its value", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "edges-config-body-limit-"));
+  const env = { HOME: dir, XDG_CONFIG_HOME: "" };
+  try {
+    const created = await initEdgesConfig({ env });
+    const raw = await readFile(created.path, "utf8");
+    assert.match(raw, /^# EDGES_ARTIFACTS_MAX_BODY_BYTES=52428800$/m);
+    await writeFile(created.path, raw + "\nEDGES_ARTIFACTS_TOKEN=existing-test-token\nEDGES_ARTIFACTS_MAX_BODY_BYTES=20971520\n");
+    await ensureServerEnv({ env });
+    assert.match(await readFile(created.path, "utf8"), /^EDGES_ARTIFACTS_MAX_BODY_BYTES=20971520$/m);
+    await ensureServerEnv({ env, force: true });
+    assert.match(await readFile(created.path, "utf8"), /^EDGES_ARTIFACTS_MAX_BODY_BYTES=20971520$/m);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
