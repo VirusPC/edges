@@ -164,6 +164,7 @@ EDGES_ARTIFACTS_BASE_URL=https://edges.viruspc.tech
 EDGES_ARTIFACTS_HOST=127.0.0.1
 EDGES_ARTIFACTS_PORT=8787
 EDGES_ARTIFACTS_DATA_DIR=/home/cheng-dev/.local/share/edges-artifacts
+# EDGES_ARTIFACTS_MAX_BODY_BYTES=52428800
 ```
 
 `EDGES_ARTIFACTS_BASE_URL` is what `publish` prints (no trailing slash). If a phone must open the page, this cannot be `http://127.0.0.1` or `localhost`. `install` keeps an existing value; change the file on the box by hand. This repo does not rewrite the running env.
@@ -176,6 +177,10 @@ EDGES_ARTIFACTS_DATA_DIR=/home/cheng-dev/.local/share/edges-artifacts
 | `POST` | `/artifacts` | Bearer token |
 | `GET` | `/artifacts/:id/` and `/artifacts/:id/:relpath` | no (UUID path + TTL) |
 | `DELETE` | `/artifacts/:id` | Bearer token |
+
+Each POST request body (`POST /artifacts` and `POST /artifacts/:id/publish`) is limited to 50 MiB (`50 * 1024 * 1024` = 52428800 bytes) by default, including the JSON envelope. Set the optional `EDGES_ARTIFACTS_MAX_BODY_BYTES` in the server environment to a positive integer number of bytes, then run `edges artifacts server restart`. An unset value uses 50 MiB; an invalid value prints an error and exits with code 2. Larger requests return 400 `VALIDATION_ERROR` (`request body too large`).
+
+`deploy/nginx-artifacts.conf` sets both proxy locations to `client_max_body_size 50m`. Changing the service environment variable does not change Nginx. After deploying a change to the proxy limit, run `edges artifacts server setup-nginx` manually, or run the `sudo bash …/setup-nginx-artifacts.sh` command it prints. If the service limit is raised above 50 MiB, also update both Nginx locations. Deploying with `.github/workflows/deploy.yml` does not run `setup-nginx`.
 
 Default TTL is 24h (`ttlSeconds` on POST, or `edges artifacts publish --ttl 2h`). `from` is optional. When present, v1 only allows `{ type: "task", id, project }` (`id` is the edges task stem; both required). Persist only `id`, `entry`, `expiresAt`, and optional `from` in `meta.json`; echo `from` on 201 only when set. CLI: `--from-type task --from-id <stem> --task-project <slug>` (all three together, or omit `from`). No `--from-name`, `--task-stem`, or default `cli`/`edges-cli`. Server sweeps expired artifacts about every 60s and also on GET. Writes stay under a disk temp dir (`0700` / files `0600`); relative paths cannot traverse or follow symlinks out (every path component is `lstat`’d). On ECS set `EDGES_ARTIFACTS_DATA_DIR` to a user-owned directory (default in the env example: `~/.local/share/edges-artifacts`), not a world-writable `/tmp`.
 

@@ -1,14 +1,13 @@
 import http from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { authorizeWrite } from "./auth.js";
-import { headerValue, readJsonBody, sendError, sendJson } from "./http.js";
+import { DEFAULT_MAX_BODY_BYTES, headerValue, readJsonBody, sendError, sendJson } from "./http.js";
 import { isArtifactId } from "./paths.js";
 import { parseArtifactFrom } from "./from.js";
 import { createArtifactStore } from "./store.js";
 import type { ArtifactFileInput, PublishBody, ServerOptions } from "./types.js";
 
 const DEFAULT_TTL_SECONDS = 86_400;
-const DEFAULT_MAX_BODY_BYTES = 10 * 1024 * 1024;
 
 export type ListenArtifactsOptions = ServerOptions & {
   listen?: { host?: string; port?: number };
