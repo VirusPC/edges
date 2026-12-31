@@ -15,6 +15,15 @@ async function readDream(): Promise<string> {
   return readFile(path.join(dreamDir, "SKILL.md"), "utf8");
 }
 
+test("one-off reviews do not require or create a routine and retain the review workflow", async () => {
+  const skill = await readDream();
+  assert.match(skill, /一次性复盘不需要例程名，不创建例程或日程/);
+  assert.match(skill, /一次性复盘未指定时取过去 24 小时/);
+  assert.match(skill, /\.local\/share\/edges\/dream\/one-off\/<path>\//);
+  assert.match(skill, /未选来源就询问，已选则直接使用/);
+  assert.match(skill, /向用户汇报主要发现、缺口、候选和 PR 状态/);
+});
+
 test("the dream run directory is the routine name plus a filename-safe ISO 8601 start timestamp", async () => {
   assert.equal(existsSync(path.join(dreamDir, "SKILL.md")), true);
   const skill = await readDream();
